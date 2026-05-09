@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<!-- The Map — Avatar: TLAB / Rafael Silva, CM 2024/25 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avatar: The Last Airbender — O Mundo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parch:      #f0e6cc;
+  --parch2:     #e4d4b0;
+  --parch3:     #d4bc90;
+  --parch-dark: #c4a870;
+
+  --ink:  #2a1a08;
+  --ink2: #5a3a18;
+  --ink3: #8a6030;
+  --ink4: #b08050;
+
+  --water:       #7aaec8;
+  --water-light: #a8c8d8;
+  --earth:       #8a7030;
+  --earth-light: #c8a878;
+  --fire:        #a84820;
+  --fire-light:  #c87848;
+  --air:         #a09050;
+  --air-light:   #d4c090;
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
+html { scroll-behavior:smooth }
+body { background:var(--parch2); color:var(--ink); font-family:'Crimson Pro',serif; overflow-x:hidden }
+
+.cursor { position:fixed; width:18px; height:18px; border:1.5px solid var(--ink2); border-radius:50%; pointer-events:none; z-index:10000; transform:translate(-50%,-50%); transition:transform .1s,border-color .3s }
+.cursor-dot { position:fixed; width:4px; height:4px; background:var(--ink); border-radius:50%; pointer-events:none; z-index:10001; transform:translate(-50%,-50%) }
+.cursor.hovered { transform:translate(-50%,-50%) scale(2) }
+
+#loader { position:fixed; inset:0; background:var(--parch2); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem; transition:opacity .8s,visibility .8s }
+#loader.hidden { opacity:0; visibility:hidden; pointer-events:none }
+.loader-symbol { width:80px; height:80px; border:2px solid var(--ink2); border-radius:50%; position:relative; animation:spin 3s linear infinite }
+.loader-symbol::before { content:'☯'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.5rem; color:var(--ink2); animation:spin-reverse 3s linear infinite }
+.loader-text { font-family:'Cinzel Decorative',serif; font-size:.9rem; letter-spacing:.3em; color:var(--ink3); animation:pulse 1.5s ease-in-out infinite }
+@keyframes spin { to { transform:rotate(360deg) } }
+@keyframes spin-reverse { to { transform:rotate(-360deg) } }
+@keyframes pulse { 50% { opacity:.3 } }
+
+.view { display:none; min-height:100vh }
+.view.active { display:block }
+
+#intro { position:relative; width:100vw; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:var(--parch2) }
+.starfield { position:absolute; inset:0; background:var(--parch2) }
+.star { position:absolute; border-radius:50%; background:var(--parch-dark) }
+.glow { position:absolute; width:300px; height:300px; border-radius:50%; filter:blur(60px); opacity:.2; animation:breathe 5s ease-in-out infinite }
+.glow.water { background:var(--water-light); top:-100px; left:-100px }
+.glow.earth { background:var(--earth-light); bottom:-100px; left:-50px; animation-delay:1.2s }
+.glow.fire  { background:var(--fire-light);  top:-50px;  right:-100px; animation-delay:2.4s }
+.glow.air   { background:var(--air-light);   bottom:-100px; right:-100px; animation-delay:3.6s }
+@keyframes breathe { 0%,100% { transform:scale(1); opacity:.15 } 50% { transform:scale(1.2); opacity:.25 } }
+
+.avatar-symbol { position:relative; width:100px; height:100px; margin-bottom:1.8rem; animation:float 6s ease-in-out infinite }
+@keyframes float { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-10px) } }
+.avatar-symbol svg { width:100%; height:100%; filter:drop-shadow(0 2px 4px rgba(42,26,8,.3)) }
+
+.intro-title    { font-family:'Cinzel Decorative',serif; font-size:clamp(2rem,5vw,4rem); font-weight:900; text-align:center; color:var(--ink); margin-bottom:.8rem; opacity:0; transform:translateY(30px); animation:fadeUp 1s ease .5s forwards }
+.intro-subtitle { font-family:'Cinzel',serif; font-size:clamp(.7rem,1.5vw,.9rem); letter-spacing:.4em; text-transform:uppercase; color:var(--ink3); margin-bottom:2.5rem; opacity:0; transform:translateY(20px); animation:fadeUp 1s ease .9s forwards }
+@keyframes fadeUp { to { opacity:1; transform:translateY(0) } }
+.intro-quote    { font-style:italic; font-size:clamp(.9rem,1.5vw,1.1rem); color:var(--ink3); max-width:500px; text-align:center; line-height:1.9; margin-bottom:2.5rem; opacity:0; animation:fadeUp 1s ease 1.3s forwards; border-left:2px solid var(--ink3); padding-left:1rem }
+.intro-elements { display:flex; gap:1.4rem; margin-bottom:2.5rem; opacity:0; animation:fadeUp 1s ease 1.6s forwards }
+
+.element-orb { width:48px; height:48px; border-radius:50%; border:1.5px solid var(--ink2); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .3s; background:var(--parch); position:relative; overflow:hidden }
+.orb-fill { display:block; width:22px; height:22px; border-radius:50%; opacity:.85; transition:all .3s }
+.element-orb:hover .orb-fill { width:28px; height:28px; opacity:1 }
+.element-orb::before { content:''; position:absolute; inset:0; border-radius:50%; opacity:0; transition:opacity .3s }
+.element-orb:hover::before { opacity:1 }
+.element-orb:hover { transform:scale(1.15) translateY(-3px); box-shadow:2px 3px 0 var(--ink2) }
+.element-orb.water { border-color:var(--water) }
+.element-orb.water::before { background:radial-gradient(circle,rgba(122,174,200,.2) 0%,transparent 70%) }
+.element-orb.earth { border-color:var(--earth) }
+.element-orb.earth::before { background:radial-gradient(circle,rgba(138,112,48,.2) 0%,transparent 70%) }
+.element-orb.fire  { border-color:var(--fire) }
+.element-orb.fire::before  { background:radial-gradient(circle,rgba(168,72,32,.2) 0%,transparent 70%) }
+.element-orb.air   { border-color:var(--air) }
+.element-orb.air::before   { background:radial-gradient(circle,rgba(160,144,80,.2) 0%,transparent 70%) }
+
+.enter-btn { font-family:'Cinzel',serif; font-size:.82rem; letter-spacing:.3em; text-transform:uppercase; color:var(--ink); border:1.5px solid var(--ink2); background:transparent; padding:.9rem 2.8rem; cursor:pointer; transition:all .4s; opacity:0; animation:fadeUp 1s ease 2s forwards; box-shadow:2px 2px 0 var(--ink3) }
+.enter-btn:hover { background:var(--parch3); box-shadow:3px 3px 0 var(--ink2); transform:translate(-1px,-1px) }
+
+#world-map-view { padding:4rem 2rem 3rem; display:flex; flex-direction:column; align-items:center; background:var(--parch2) }
+.section-title   { font-family:'Cinzel Decorative',serif; font-size:clamp(1.2rem,2.5vw,1.8rem); color:var(--ink); text-align:center; letter-spacing:.12em; margin-bottom:.4rem }
+.section-divider { width:180px; height:1px; background:linear-gradient(to right,transparent,var(--ink2),transparent); margin:.5rem auto .8rem }
+.map-container { position:relative; width:100%; max-width:860px }
+.map-container svg { width:100%; height:auto; display:block }
+.nation-region { cursor:pointer; transition:filter .25s }
+.nation-region:hover { filter:brightness(1.08) contrast(1.05) }
+
+#nations-grid { padding:2rem 2rem 5rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.5rem; max-width:1060px; margin:0 auto }
+.nation-card { position:relative; border-radius:2px; padding:1.8rem; cursor:pointer; overflow:hidden; transition:transform .35s,box-shadow .35s; border:1.5px solid var(--ink3); background:var(--parch) }
+.nation-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2.5px; transition:height .3s }
+.nation-card:hover { transform:translateY(-5px); box-shadow:4px 4px 0 var(--ink2) }
+.nation-card:hover::after { height:5px }
+.nation-card.water { background:linear-gradient(135deg,#e8f0f8 0%,var(--parch) 100%) }
+.nation-card.water::after { background:var(--water) }
+.nation-card.earth { background:linear-gradient(135deg,#f0ebe0 0%,var(--parch) 100%) }
+.nation-card.earth::after { background:var(--earth) }
+.nation-card.fire  { background:linear-gradient(135deg,#f8ede8 0%,var(--parch) 100%) }
+.nation-card.fire::after  { background:var(--fire) }
+.nation-card.air   { background:linear-gradient(135deg,#f5f0e8 0%,var(--parch) 100%) }
+.nation-card.air::after   { background:var(--air) }
+.card-icon { width:32px; height:4px; border-radius:2px; margin-bottom:1.2rem; display:block }
+.card-icon-water { background:var(--water) }
+.card-icon-earth { background:var(--earth) }
+.card-icon-fire  { background:var(--fire) }
+.card-icon-air   { background:var(--air) }
+.card-title   { font-family:'Cinzel',serif; font-size:1.1rem; font-weight:700; letter-spacing:.08em; margin-bottom:.4rem; color:var(--ink) }
+.nation-card.water .card-title, .nation-card.water .card-cta { color:var(--water) }
+.nation-card.earth .card-title, .nation-card.earth .card-cta { color:var(--earth) }
+.nation-card.fire  .card-title, .nation-card.fire  .card-cta { color:var(--fire) }
+.nation-card.air   .card-title, .nation-card.air   .card-cta { color:var(--air) }
+.card-preview { font-size:.9rem; line-height:1.7; color:var(--ink3); margin-bottom:1.2rem }
+.card-cta { font-family:'Cinzel',serif; font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; display:flex; align-items:center; gap:.4rem; transition:gap .3s }
+.nation-card:hover .card-cta { gap:.9rem }
+
+#nation-overlay { position:fixed; inset:0; z-index:1000; display:flex; align-items:stretch; opacity:0; visibility:hidden; transition:opacity .4s,visibility .4s }
+#nation-overlay.open { opacity:1; visibility:visible }
+.backdrop { position:absolute; inset:0; background:rgba(240,230,204,.82); backdrop-filter:blur(4px); cursor:pointer }
+.panel { position:relative; z-index:1; width:min(720px,95vw); margin:auto; max-height:90vh; overflow-y:auto; border-radius:2px; border:1.5px solid var(--ink2); background:var(--parch); transform:translateY(40px) scale(.97); transition:transform .45s cubic-bezier(.175,.885,.32,1.275); scrollbar-width:thin; scrollbar-color:var(--ink2) transparent; box-shadow:6px 6px 0 var(--ink3) }
+.panel::-webkit-scrollbar { width:4px }
+.panel::-webkit-scrollbar-thumb { background:var(--ink2) }
+#nation-overlay.open .panel { transform:translateY(0) scale(1) }
+.panel-head { position:relative; padding:2.5rem 2.5rem 1.5rem; overflow:hidden; border-bottom:1px solid var(--parch3) }
+.panel-top  { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem }
+.nation-dot { display:block; width:36px; height:36px; border-radius:50%; border:2px solid var(--ink2) }
+.close-btn  { background:none; border:1px solid var(--ink3); color:var(--ink3); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all .3s; flex-shrink:0 }
+.close-btn:hover { border-color:var(--ink); color:var(--ink); transform:rotate(90deg) }
+.panel-name    { font-family:'Cinzel Decorative',serif; font-size:clamp(1.4rem,4vw,2.2rem); font-weight:700; margin-top:.8rem; color:var(--ink) }
+.panel-tagline { font-style:italic; color:var(--ink3); font-size:.95rem; margin-top:.3rem }
+.panel[data-nation="water"] { --accent:var(--water) }
+.panel[data-nation="earth"] { --accent:var(--earth) }
+.panel[data-nation="fire"]  { --accent:var(--fire) }
+.panel[data-nation="air"]   { --accent:var(--air) }
+.panel-body { padding:0 2.5rem 2.5rem }
+.tabs { display:flex; gap:0; border-bottom:1px solid var(--parch3); margin-bottom:1.5rem; overflow-x:auto; scrollbar-width:none }
+.tabs::-webkit-scrollbar { display:none }
+.tab-btn { font-family:'Cinzel',serif; font-size:.68rem; letter-spacing:.15em; text-transform:uppercase; color:var(--ink3); background:none; border:none; padding:.7rem 1.3rem; cursor:pointer; position:relative; white-space:nowrap; transition:color .25s }
+.tab-btn::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent,var(--ink2)); transform:scaleX(0); transition:transform .3s }
+.tab-btn.active { color:var(--accent,var(--ink2)) }
+.tab-btn.active::after { transform:scaleX(1) }
+.tab-btn:hover { color:var(--ink) }
+.tab-pane { display:none; animation:fadeIn .35s ease }
+.tab-pane.active { display:block }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+.info-block { margin-bottom:1.8rem }
+.info-block h3 { font-family:'Cinzel',serif; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent,var(--ink2)); margin-bottom:.6rem }
+.info-block p  { font-size:.97rem; line-height:1.85; color:var(--ink); opacity:.9 }
+.deco-canvas { display:none; width:100%; height:100px; margin-bottom:1.2rem; border:1px solid var(--parch3) }
+#nation-overlay.open .deco-canvas { display:block }
+.facts-list { list-style:none; display:flex; flex-direction:column; gap:.65rem }
+.facts-list li { display:flex; gap:.9rem; align-items:flex-start; font-size:.93rem; line-height:1.75; color:var(--ink) }
+.facts-list li::before { content:'◆'; color:var(--accent,var(--ink2)); font-size:.45rem; flex-shrink:0; margin-top:.5rem }
+
+.chars-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:.9rem; padding:.5rem 0 }
+.char-card  { background:var(--parch2); border:1px solid var(--parch3); border-radius:2px; cursor:pointer; overflow:hidden; transition:all .25s }
+.char-card:hover { transform:translateY(-3px); border-color:var(--accent,var(--ink2)); box-shadow:3px 3px 0 var(--parch3) }
+.char-portrait { width:100%; aspect-ratio:3/4; overflow:hidden; background:var(--parch2); position:relative }
+.char-portrait svg { width:100%; height:100% }
+.char-badge { position:absolute; top:.4rem; right:.4rem; font-size:.55rem; letter-spacing:.1em; text-transform:uppercase; font-family:'Cinzel',serif; background:var(--parch); border:1px solid var(--accent,var(--ink2)); color:var(--accent,var(--ink2)); padding:.15rem .4rem; border-radius:1px }
+.char-label { padding:.5rem .6rem .6rem }
+.char-label-name { font-family:'Cinzel',serif; font-size:.72rem; color:var(--ink); letter-spacing:.05em }
+.char-label-role { font-size:.62rem; color:var(--ink3); margin-top:.15rem }
+
+#char-overlay { position:fixed; inset:0; z-index:1100; display:flex; align-items:stretch; opacity:0; visibility:hidden; transition:opacity .4s,visibility .4s }
+#char-overlay.open { opacity:1; visibility:visible }
+#char-overlay.open .char-panel { transform:translateY(0) scale(1) }
+.char-panel { position:relative; z-index:1; width:min(780px,95vw); margin:auto; max-height:90vh; overflow-y:auto; border-radius:2px; border:1.5px solid var(--ink2); background:var(--parch); transform:translateY(40px) scale(.97); transition:transform .45s cubic-bezier(.175,.885,.32,1.275); scrollbar-width:thin; scrollbar-color:var(--ink2) transparent; box-shadow:6px 6px 0 var(--ink3) }
+.char-panel-head { position:relative; padding:2rem 2.5rem 1.5rem; border-bottom:1px solid var(--parch3) }
+.char-panel-top  { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem }
+.char-layout { display:grid; grid-template-columns:160px 1fr; gap:1.8rem; align-items:start }
+.char-portrait-lg { border-radius:2px; overflow:hidden; border:1px solid var(--parch3); background:var(--parch2); aspect-ratio:3/4 }
+.char-portrait-lg svg { width:100%; height:100% }
+.char-meta { display:flex; flex-direction:column; padding-top:.3rem }
+.char-nation-tag { font-family:'Cinzel',serif; font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent,var(--ink2)); border:1px solid var(--accent,var(--ink2)); display:inline-block; padding:.25rem .7rem; border-radius:1px; margin-bottom:.7rem; width:fit-content }
+.char-name  { font-family:'Cinzel',serif; font-size:1.6rem; color:var(--ink); margin-bottom:.25rem; line-height:1.1 }
+.char-title { font-size:.75rem; color:var(--ink3); letter-spacing:.12em; text-transform:uppercase; margin-bottom:.8rem }
+.char-quote { border-left:2px solid var(--accent,var(--ink2)); padding-left:.9rem; font-style:italic; color:var(--ink2); margin:.5rem 0 0; font-size:.88rem; line-height:1.5 }
+.char-panel-body { padding:0 2.5rem 2.5rem }
+.char-tabs { display:flex; gap:0; border-bottom:1px solid var(--parch3); margin-bottom:1.5rem; overflow-x:auto; scrollbar-width:none }
+.char-tabs::-webkit-scrollbar { display:none }
+.ctab-btn { font-family:'Cinzel',serif; font-size:.63rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink3); background:none; border:none; padding:.65rem 1.1rem; cursor:pointer; position:relative; white-space:nowrap; transition:color .2s }
+.ctab-btn::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent,var(--ink2)); transform:scaleX(0); transition:transform .2s }
+.ctab-btn.active { color:var(--ink) }
+.ctab-btn.active::after { transform:scaleX(1) }
+.ctab-pane { display:none }
+.ctab-pane.active { display:block; animation:fadeUp .3s ease }
+.ctab-pane p { font-size:.9rem; line-height:1.7; color:var(--ink2) }
+.char-stats { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:1.2rem }
+.stat { background:var(--parch2); border:1px solid var(--parch3); border-radius:2px; padding:.5rem .8rem }
+.stat-key { font-size:.58rem; letter-spacing:.15em; text-transform:uppercase; color:var(--ink3); font-family:'Cinzel',serif }
+.stat-val { font-size:.85rem; color:var(--ink); margin-top:.2rem; font-weight:600 }
+.skills { list-style:none; display:flex; flex-direction:column; gap:.5rem; margin-top:.5rem }
+.skills li { display:flex; gap:.7rem; align-items:flex-start; background:var(--parch2); border:1px solid var(--parch3); border-radius:2px; padding:.55rem .8rem; font-size:.87rem; color:var(--ink2); line-height:1.5 }
+.skills li::before { content:'◆'; color:var(--accent,var(--ink2)); flex-shrink:0; margin-top:.2rem; font-size:.58rem }
+
+footer { text-align:center; padding:2.5rem 2rem; border-top:1px solid var(--parch3); color:var(--ink3); background:var(--parch2) }
+footer p { font-size:.8rem; line-height:2 }
+.footer-symbol { font-size:1.5rem; color:var(--ink2); display:block; margin-bottom:.8rem }
+
+::-webkit-scrollbar { width:4px }
+::-webkit-scrollbar-track { background:transparent }
+::-webkit-scrollbar-thumb { background:var(--ink3); border-radius:2px }
+
+@media(max-width:600px) {
+  .panel-body, .panel-head { padding-left:1.2rem; padding-right:1.2rem }
+  .tab-btn { padding:.55rem .9rem; font-size:.6rem }
+}
+@media(max-width:680px) {
+  .char-layout { grid-template-columns:110px 1fr; gap:1.2rem }
+  .char-panel-head, .char-panel-body { padding-left:1.2rem; padding-right:1.2rem }
+  .char-name { font-size:1.25rem }
+  .chars-grid { grid-template-columns:repeat(2,1fr) }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div id="loader">
+  <div class="loader-symbol"></div>
+  <p class="loader-text">A Equilibrar os Elementos...</p>
+</div>
+
+<!-- INTRO -->
+<div class="view active" id="view-intro">
+<section id="intro">
+  <div class="starfield" id="starfield"></div>
+  <div class="glow water"></div>
+  <div class="glow earth"></div>
+  <div class="glow fire"></div>
+  <div class="glow air"></div>
+  <div class="avatar-symbol">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity=".6"/>
+      <circle cx="50" cy="50" r="43" fill="none" stroke="#c9a84c" stroke-width=".5" opacity=".3"/>
+      <path d="M50,7 A43,43 0 0,1 50,93 A21.5,21.5 0 0,1 50,50 A21.5,21.5 0 0,0 50,7 Z" fill="#f5d680" opacity=".8"/>
+      <circle cx="50" cy="28.5" r="7" fill="#c9a84c" opacity=".6"/>
+      <circle cx="50" cy="71.5" r="7" fill="#f5d680" opacity=".9"/>
+      <path d="M30,50 Q15,35 25,20 M70,50 Q85,65 75,80" fill="none" stroke="#c9a84c" stroke-width="1" opacity=".5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <h1 class="intro-title">Avatar</h1>
+  <p class="intro-subtitle">O Último Mestre do Ar · O Mundo</p>
+  <p class="intro-quote">"Water. Earth. Fire. Air. Long ago, the four nations lived together in harmony. Then everything changed when the Fire Nation attacked..."</p>
+  <div class="intro-elements">
+    <div class="element-orb water" onclick="showNationOverlay('water')"><span class="orb-fill" style="background:#7aaec8"></span></div>
+    <div class="element-orb earth" onclick="showNationOverlay('earth')"><span class="orb-fill" style="background:#8a7030"></span></div>
+    <div class="element-orb fire" onclick="showNationOverlay('fire')"><span class="orb-fill" style="background:#c87848"></span></div>
+    <div class="element-orb air" onclick="showNationOverlay('air')"><span class="orb-fill" style="background:#b0a060"></span></div>
+  </div>
+  <button class="enter-btn" onclick="showView('map')">Explorar o Mundo</button>
+</section>
+</div>
+
+<!-- MAP + NATIONS -->
+<div class="view" id="view-map">
+  <section id="world-map-view">
+    <h2 class="section-title">O Mapa do Mundo</h2>
+    <div class="section-divider"></div>
+
+    <div class="map-container">
+      <svg id="world-svg" viewBox="0 0 900 820" xmlns="http://www.w3.org/2000/svg" style="background:#e8d8b8;border:2px solid #2a1a08;border-radius:2px;box-shadow:5px 5px 0 rgba(90,58,24,.3)">
+    <defs>
+      <pattern id="sc-waves" x="0" y="0" width="22" height="13" patternUnits="userSpaceOnUse">
+        <path d="M0,10 Q5.5,4 11,10 Q16.5,16 22,10" fill="none" stroke="#6a90a8" stroke-width=".7" opacity=".5"/>
+        <path d="M-11,4 Q-5.5,-2 0,4 Q5.5,10 11,4" fill="none" stroke="#6a90a8" stroke-width=".5" opacity=".28"/>
+      </pattern>
+    </defs>
+
+    <rect width="900" height="820" fill="#8aaec0"/>
+    <rect width="900" height="820" fill="url(#sc-waves)" opacity=".9"/>
+
+    <g class="nation-region" data-nation="earth"
+       onclick="showNationOverlay('earth')">
+      <polygon points="558.7,527.9 535.1,517.4 533.8,500.4 519.4,491.2 493.2,499.1 473.6,489.9 472.3,470.3 490.6,480.7 497.2,468.9 501.1,459.8 502.4,455.8 481.4,445.4 478.8,424.4 495.8,410.0 473.6,421.8 463.1,411.3 484.1,398.2 472.3,396.9 456.5,415.2 434.3,408.7 425.1,383.8 425.1,362.8 450.0,353.7 472.3,341.9 493.2,328.8 518.1,327.5 541.7,335.3 557.4,340.6 553.5,362.8 573.1,348.4 598.0,344.5 617.7,351.1 636.0,364.2 638.6,351.1 619.0,347.1 599.3,338.0 579.7,323.5 562.7,317.0 554.8,296.0 566.6,273.8 578.4,251.5 573.1,262.0 553.5,276.4 543.0,300.0 515.5,298.7 503.7,286.9 489.3,280.3 510.3,293.4 501.1,313.1 474.9,315.7 476.2,290.8 465.7,267.2 447.4,251.5 448.7,229.2 472.3,218.8 499.8,212.2 523.4,204.3 528.6,214.8 548.2,205.7 574.4,208.3 603.3,213.5 621.6,229.2 639.9,239.7 650.4,242.3 671.4,245.0 695.0,250.2 680.5,254.1 675.3,275.1 695.0,268.5 706.7,290.8 692.3,302.6 712.0,301.3 732.9,314.4 748.7,327.5 753.9,356.3 757.8,381.2 763.1,407.4 748.7,427.0 731.6,431.0 739.5,407.4 721.2,391.7 704.1,385.1 723.8,375.9 721.2,352.4 695.0,344.5 672.7,356.3 655.7,368.1 654.3,374.6 651.7,400.8 654.3,416.5 676.6,417.9 698.9,429.6 691.0,442.7 693.6,450.6 668.8,449.3 642.6,457.2 649.1,482.0 629.5,496.5 603.3,504.3 579.7,514.8 573.1,495.1 571.8,517.4" fill="#8a6030" opacity=".2" transform="translate(4,4)"/>
+      <polygon points="558.7,527.9 535.1,517.4 533.8,500.4 519.4,491.2 493.2,499.1 473.6,489.9 472.3,470.3 490.6,480.7 497.2,468.9 501.1,459.8 502.4,455.8 481.4,445.4 478.8,424.4 495.8,410.0 473.6,421.8 463.1,411.3 484.1,398.2 472.3,396.9 456.5,415.2 434.3,408.7 425.1,383.8 425.1,362.8 450.0,353.7 472.3,341.9 493.2,328.8 518.1,327.5 541.7,335.3 557.4,340.6 553.5,362.8 573.1,348.4 598.0,344.5 617.7,351.1 636.0,364.2 638.6,351.1 619.0,347.1 599.3,338.0 579.7,323.5 562.7,317.0 554.8,296.0 566.6,273.8 578.4,251.5 573.1,262.0 553.5,276.4 543.0,300.0 515.5,298.7 503.7,286.9 489.3,280.3 510.3,293.4 501.1,313.1 474.9,315.7 476.2,290.8 465.7,267.2 447.4,251.5 448.7,229.2 472.3,218.8 499.8,212.2 523.4,204.3 528.6,214.8 548.2,205.7 574.4,208.3 603.3,213.5 621.6,229.2 639.9,239.7 650.4,242.3 671.4,245.0 695.0,250.2 680.5,254.1 675.3,275.1 695.0,268.5 706.7,290.8 692.3,302.6 712.0,301.3 732.9,314.4 748.7,327.5 753.9,356.3 757.8,381.2 763.1,407.4 748.7,427.0 731.6,431.0 739.5,407.4 721.2,391.7 704.1,385.1 723.8,375.9 721.2,352.4 695.0,344.5 672.7,356.3 655.7,368.1 654.3,374.6 651.7,400.8 654.3,416.5 676.6,417.9 698.9,429.6 691.0,442.7 693.6,450.6 668.8,449.3 642.6,457.2 649.1,482.0 629.5,496.5 603.3,504.3 579.7,514.8 573.1,495.1 571.8,517.4" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="446.1,355.0 438.2,352.4 435.6,344.5 431.7,338.0 429.0,330.1 434.3,324.9 427.7,326.2 418.6,324.9 412.0,320.9 405.5,317.0 401.5,310.4 400.2,301.3 396.3,294.7 388.4,297.3 378.0,297.3 374.0,290.8 374.0,280.3 371.4,285.6 371.4,296.0 364.9,300.0 357.0,297.3 351.8,302.6 346.5,307.8 345.2,311.8 340.0,314.4 336.0,315.7 342.6,319.6 337.3,322.2 328.2,320.9 333.4,323.5 337.3,330.1 333.4,336.6 325.6,339.3 317.7,341.9 309.8,344.5 302.0,341.9 298.1,335.3 294.1,328.8 291.5,320.9 290.2,311.8 292.8,303.9 299.4,300.0 307.2,297.3 309.8,292.1 312.5,286.9 320.3,284.2 328.2,281.6 336.0,279.0 342.6,275.1 345.2,267.2 341.3,260.7 333.4,258.1 326.9,256.7 333.4,260.7 341.3,263.3 341.3,271.2 336.0,276.4 328.2,279.0 320.3,281.6 312.5,284.2 302.0,284.2 295.4,280.3 295.4,269.8 299.4,263.3 303.3,256.7 308.5,251.5 311.2,243.6 313.8,235.8 319.0,230.5 325.6,226.6 333.4,224.0 341.3,221.4 351.8,221.4 362.2,221.4 371.4,222.7 378.0,226.6 381.9,233.2 384.5,241.0 392.4,241.0 398.9,237.1 406.8,234.5 410.7,241.0 415.9,246.3 413.3,254.1 417.3,255.4 421.2,256.7 426.4,259.4 425.1,252.8 431.7,251.5 440.8,252.8 448.7,255.4 453.9,260.7 459.2,265.9 464.4,271.2 468.3,277.7 471.0,285.6 471.0,296.0 467.0,302.6 465.7,311.8 469.6,318.3 480.1,318.3 490.6,318.3 493.2,323.5 488.0,328.8 484.1,335.3 477.5,339.3 468.3,340.6 459.2,341.9 452.6,345.8 448.7,352.4" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="629.5,559.3 626.8,559.3 625.5,558.0 625.5,555.4 625.5,552.8 626.8,551.5 628.1,550.2 629.5,548.8 630.8,547.5 632.1,546.2 633.4,544.9 634.7,543.6 637.3,543.6 638.6,542.3 639.9,541.0 641.2,539.7 642.6,538.4 643.9,537.1 645.2,535.8 647.8,535.8 650.4,535.8 653.0,535.8 655.7,535.8 657.0,534.4 657.0,531.8 658.3,530.5 659.6,529.2 659.6,526.6 660.9,525.3 662.2,524.0 663.5,522.7 666.1,522.7 667.4,524.0 667.4,526.6 668.8,527.9 671.4,527.9 672.7,529.2 674.0,530.5 675.3,531.8 676.6,533.1 677.9,531.8 677.9,529.2 677.9,526.6 676.6,525.3 674.0,525.3 671.4,525.3 670.1,524.0 670.1,521.3 668.8,520.0 667.4,518.7 666.1,517.4 664.8,516.1 664.8,513.5 664.8,510.9 663.5,509.6 662.2,508.2 662.2,505.6 662.2,503.0 663.5,501.7 664.8,500.4 666.1,499.1 667.4,497.8 667.4,495.1 668.8,493.8 671.4,493.8 674.0,493.8 675.3,495.1 675.3,497.8 675.3,500.4 675.3,503.0 676.6,504.3 677.9,505.6 679.2,506.9 681.9,506.9 683.2,505.6 681.9,504.3 679.2,504.3 677.9,503.0 677.9,500.4 679.2,499.1 680.5,497.8 679.2,496.5 677.9,495.1 676.6,493.8 675.3,492.5 675.3,489.9 676.6,488.6 679.2,488.6 680.5,487.3 681.9,486.0 684.5,486.0 687.1,486.0 689.7,486.0 692.3,486.0 693.6,487.3 695.0,488.6 696.3,489.9 697.6,491.2 700.2,491.2 702.8,491.2 704.1,492.5 705.4,493.8 708.1,493.8 709.4,495.1 710.7,496.5 712.0,497.8 712.0,500.4 713.3,501.7 714.6,503.0 713.3,504.3 712.0,505.6 712.0,508.2 712.0,510.9 710.7,512.2 709.4,513.5 708.1,514.8 705.4,514.8 704.1,516.1 702.8,517.4 700.2,517.4 698.9,518.7 697.6,520.0 696.3,521.3 696.3,524.0 696.3,526.6 696.3,529.2 695.0,530.5 693.6,531.8 693.6,534.4 693.6,537.1 692.3,538.4 691.0,539.7 691.0,542.3 689.7,543.6 687.1,543.6 685.8,544.9 684.5,546.2 681.9,546.2 679.2,546.2 676.6,546.2 674.0,546.2 672.7,547.5 671.4,548.8 668.8,548.8 666.1,548.8 663.5,548.8 660.9,548.8 658.3,548.8 657.0,550.2 655.7,551.5 653.0,551.5 650.4,551.5 647.8,551.5 645.2,551.5 642.6,551.5 639.9,551.5 637.3,551.5 636.0,552.8 634.7,554.1 633.4,555.4 632.1,556.7 630.8,558.0 629.5,559.3" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="524.7,590.8 522.0,590.8 519.4,590.8 516.8,590.8 515.5,589.5 514.2,588.1 512.9,586.8 512.9,584.2 511.6,582.9 510.3,581.6 508.9,580.3 506.3,580.3 503.7,580.3 502.4,579.0 501.1,577.7 499.8,576.4 499.8,573.7 501.1,572.4 502.4,571.1 503.7,569.8 506.3,569.8 507.6,571.1 508.9,572.4 510.3,571.1 511.6,569.8 512.9,568.5 514.2,567.2 515.5,565.9 516.8,564.6 518.1,563.3 519.4,561.9 522.0,561.9 524.7,561.9 526.0,560.6 527.3,559.3 529.9,559.3 532.5,559.3 533.8,560.6 535.1,561.9 536.5,563.3 535.1,564.6 533.8,565.9 535.1,567.2 536.5,568.5 536.5,571.1 535.1,572.4 533.8,573.7 532.5,575.0 531.2,576.4 532.5,577.7 533.8,576.4 535.1,575.0 536.5,573.7 537.8,572.4 540.4,572.4 541.7,573.7 543.0,575.0 545.6,575.0 546.9,573.7 545.6,572.4 543.0,572.4 541.7,571.1 540.4,569.8 539.1,568.5 539.1,565.9 539.1,563.3 540.4,561.9 541.7,560.6 543.0,559.3 545.6,559.3 548.2,559.3 549.6,558.0 550.9,556.7 553.5,556.7 556.1,556.7 558.7,556.7 560.0,558.0 561.3,559.3 562.7,560.6 564.0,561.9 565.3,563.3 566.6,564.6 567.9,565.9 569.2,567.2 570.5,568.5 570.5,571.1 570.5,573.7 570.5,576.4 570.5,579.0 569.2,580.3 567.9,581.6 566.6,582.9 564.0,582.9 562.7,584.2 561.3,585.5 558.7,585.5 557.4,586.8 556.1,588.1 553.5,588.1 550.9,588.1 548.2,588.1 545.6,588.1 544.3,586.8 543.0,585.5 541.7,584.2 540.4,582.9 537.8,582.9 536.5,584.2 535.1,585.5 532.5,585.5 531.2,586.8 529.9,588.1 527.3,588.1 526.0,589.5 524.7,590.8" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="574.4,559.3 571.8,559.3 569.2,559.3 567.9,558.0 566.6,556.7 565.3,555.4 564.0,554.1 562.7,552.8 561.3,551.5 560.0,550.2 560.0,547.5 561.3,546.2 562.7,544.9 564.0,543.6 565.3,542.3 566.6,541.0 567.9,539.7 569.2,538.4 571.8,538.4 574.4,538.4 577.1,538.4 579.7,538.4 582.3,538.4 584.9,538.4 587.5,538.4 588.8,537.1 590.2,535.8 591.5,534.4 592.8,533.1 595.4,533.1 598.0,533.1 599.3,531.8 600.6,530.5 603.3,530.5 605.9,530.5 608.5,530.5 611.1,530.5 613.7,530.5 615.0,529.2 616.4,527.9 619.0,527.9 620.3,526.6 621.6,525.3 624.2,525.3 626.8,525.3 629.5,525.3 632.1,525.3 634.7,525.3 636.0,526.6 637.3,527.9 638.6,529.2 639.9,530.5 641.2,531.8 641.2,534.4 641.2,537.1 639.9,538.4 637.3,538.4 634.7,538.4 633.4,539.7 633.4,542.3 632.1,543.6 629.5,543.6 628.1,544.9 626.8,546.2 624.2,546.2 622.9,544.9 621.6,543.6 619.0,543.6 617.7,544.9 616.4,546.2 613.7,546.2 612.4,547.5 612.4,550.2 611.1,551.5 608.5,551.5 607.2,552.8 605.9,554.1 604.6,555.4 603.3,556.7 600.6,556.7 598.0,556.7 595.4,556.7 592.8,556.7 590.2,556.7 587.5,556.7 586.2,555.4 584.9,554.1 582.3,554.1 581.0,555.4 579.7,556.7 577.1,556.7 575.8,558.0 574.4,559.3" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="436.9,319.6 436.9,317.0 438.2,315.7 439.5,314.4 439.5,311.8 439.5,309.1 439.5,306.5 439.5,303.9 439.5,301.3 440.8,300.0 442.1,298.7 443.5,297.3 444.8,296.0 446.1,294.7 447.4,293.4 447.4,290.8 447.4,288.2 446.1,286.9 444.8,288.2 444.8,290.8 444.8,293.4 443.5,294.7 440.8,294.7 439.5,296.0 438.2,297.3 435.6,297.3 434.3,296.0 433.0,294.7 430.4,294.7 429.0,293.4 427.7,292.1 426.4,293.4 427.7,294.7 429.0,296.0 430.4,297.3 431.7,298.7 433.0,300.0 434.3,301.3 434.3,303.9 434.3,306.5 434.3,309.1 434.3,311.8 434.3,314.4 434.3,317.0 434.3,319.6 435.6,320.9 436.9,319.6" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="770.9,378.6 768.3,378.6 767.0,377.3 767.0,374.6 765.7,373.3 764.4,372.0 763.1,370.7 760.4,370.7 759.1,369.4 757.8,368.1 756.5,366.8 756.5,364.2 756.5,361.5 757.8,360.2 759.1,358.9 759.1,356.3 760.4,355.0 761.8,353.7 763.1,352.4 765.7,352.4 767.0,351.1 768.3,349.7 770.9,349.7 773.5,349.7 776.2,349.7 777.5,351.1 778.8,352.4 780.1,353.7 780.1,356.3 780.1,358.9 780.1,361.5 780.1,364.2 780.1,366.8 780.1,369.4 780.1,372.0 778.8,373.3 777.5,374.6 776.2,375.9 773.5,375.9 772.2,377.3 770.9,378.6" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="480.1,575.0 478.8,573.7 477.5,572.4 474.9,572.4 472.3,572.4 469.6,572.4 467.0,572.4 465.7,571.1 464.4,569.8 463.1,568.5 464.4,567.2 465.7,565.9 467.0,564.6 469.6,564.6 472.3,564.6 473.6,563.3 474.9,561.9 476.2,560.6 477.5,559.3 478.8,558.0 478.8,555.4 480.1,554.1 482.7,554.1 484.1,555.4 485.4,556.7 486.7,558.0 486.7,560.6 486.7,563.3 488.0,564.6 489.3,565.9 488.0,567.2 486.7,568.5 486.7,571.1 485.4,572.4 482.7,572.4 481.4,573.7 480.1,575.0" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="396.3,328.8 393.7,328.8 391.1,328.8 389.7,327.5 388.4,326.2 387.1,324.9 387.1,322.2 385.8,320.9 384.5,319.6 383.2,318.3 381.9,317.0 381.9,314.4 381.9,311.8 383.2,310.4 384.5,309.1 385.8,307.8 387.1,306.5 388.4,305.2 391.1,305.2 392.4,306.5 393.7,307.8 395.0,309.1 395.0,311.8 396.3,313.1 397.6,314.4 398.9,315.7 401.5,315.7 402.8,317.0 402.8,319.6 401.5,320.9 400.2,322.2 398.9,323.5 397.6,324.9 397.6,327.5 396.3,328.8" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="350.4,251.5 350.4,248.9 351.8,247.6 353.1,246.3 354.4,245.0 355.7,243.6 357.0,242.3 359.6,242.3 362.2,242.3 363.5,241.0 364.9,239.7 366.2,238.4 364.9,237.1 362.2,237.1 360.9,235.8 360.9,233.2 359.6,231.9 358.3,233.2 358.3,235.8 358.3,238.4 357.0,239.7 355.7,241.0 354.4,242.3 351.8,242.3 350.4,243.6 350.4,246.3 349.1,247.6 347.8,248.9 347.8,251.5 349.1,252.8 350.4,251.5" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="712.0,327.5 713.3,326.2 714.6,324.9 715.9,323.5 718.5,323.5 719.8,322.2 721.2,320.9 722.5,319.6 721.2,318.3 718.5,318.3 717.2,319.6 715.9,320.9 713.3,320.9 712.0,322.2 710.7,323.5 709.4,324.9 708.1,326.2 705.4,326.2 702.8,326.2 700.2,326.2 697.6,326.2 695.0,326.2 693.6,327.5 695.0,328.8 697.6,328.8 700.2,328.8 702.8,328.8 705.4,328.8 708.1,328.8 710.7,328.8 712.0,327.5" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="491.9,385.1 493.2,383.8 494.5,382.5 495.8,381.2 498.5,381.2 501.1,381.2 503.7,381.2 506.3,381.2 508.9,381.2 510.3,379.9 508.9,378.6 507.6,377.3 508.9,375.9 510.3,374.6 508.9,373.3 507.6,374.6 506.3,375.9 505.0,377.3 503.7,378.6 501.1,378.6 498.5,378.6 495.8,378.6 494.5,379.9 493.2,381.2 490.6,381.2 489.3,382.5 489.3,385.1 490.6,386.4 491.9,385.1" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="657.0,309.1 657.0,306.5 658.3,305.2 659.6,303.9 659.6,301.3 660.9,300.0 662.2,298.7 662.2,296.0 660.9,294.7 659.6,293.4 658.3,292.1 655.7,292.1 654.3,293.4 654.3,296.0 654.3,298.7 653.0,300.0 651.7,301.3 650.4,302.6 649.1,303.9 649.1,306.5 649.1,309.1 650.4,310.4 653.0,310.4 655.7,310.4 657.0,309.1" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="557.4,492.5 558.7,491.2 561.3,491.2 562.7,489.9 564.0,488.6 566.6,488.6 567.9,487.3 566.6,486.0 564.0,486.0 562.7,487.3 561.3,488.6 558.7,488.6 557.4,489.9 556.1,491.2 553.5,491.2 550.9,491.2 548.2,491.2 546.9,492.5 548.2,493.8 550.9,493.8 553.5,493.8 556.1,493.8 557.4,492.5" fill="#c8a060" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      
+
+      
+      
+    </g>
+
+    <g class="nation-region" data-nation="water"
+       onclick="showNationOverlay('water')">
+      <polygon points="435.6,690.3 430.4,690.3 426.4,689.0 422.5,687.7 417.3,687.7 414.6,685.1 412.0,682.5 410.7,678.5 410.7,673.3 408.1,670.7 409.4,666.7 413.3,665.4 409.4,664.1 406.8,666.7 401.5,666.7 397.6,668.1 393.7,669.4 391.1,666.7 385.8,666.7 383.2,669.4 380.6,672.0 378.0,674.6 372.7,674.6 368.8,673.3 367.5,669.4 364.9,666.7 360.9,665.4 357.0,664.1 353.1,662.8 350.4,660.2 347.8,657.6 345.2,655.0 345.2,649.7 347.8,647.1 349.1,643.2 350.4,639.2 351.8,635.3 354.4,632.7 357.0,630.1 359.6,627.4 362.2,624.8 366.2,623.5 368.8,623.5 372.7,624.8 375.3,627.4 379.3,628.8 383.2,630.1 387.1,628.8 387.1,623.5 384.5,620.9 384.5,615.7 387.1,613.0 389.7,610.4 392.4,607.8 396.3,606.5 401.5,606.5 406.8,606.5 409.4,603.9 414.6,603.9 419.9,603.9 422.5,606.5 426.4,607.8 430.4,609.1 433.0,606.5 436.9,605.2 440.8,603.9 444.8,605.2 448.7,606.5 452.6,607.8 455.2,610.4 457.9,613.0 461.8,614.3 464.4,617.0 467.0,619.6 468.3,623.5 471.0,626.1 469.6,630.1 468.3,634.0 465.7,636.6 468.3,639.2 469.6,643.2 474.9,643.2 477.5,645.8 480.1,648.4 484.1,647.1 488.0,645.8 491.9,644.5 494.5,641.9 494.5,636.6 494.5,631.4 497.2,628.8 501.1,627.4 503.7,624.8 506.3,627.4 511.6,627.4 514.2,624.8 516.8,627.4 520.7,628.8 520.7,634.0 520.7,639.2 520.7,644.5 520.7,649.7 518.1,652.3 514.2,653.6 511.6,656.3 507.6,657.6 505.0,660.2 503.7,664.1 502.4,668.1 499.8,670.7 497.2,673.3 493.2,674.6 489.3,675.9 485.4,677.2 480.1,677.2 474.9,677.2 472.3,679.8 469.6,682.5 467.0,685.1 461.8,685.1 456.5,685.1 451.3,685.1 446.1,685.1 443.5,687.7 438.2,687.7 435.6,690.3" fill="#8a6030" opacity=".2" transform="translate(4,4)"/>
+      <polygon points="435.6,690.3 430.4,690.3 426.4,689.0 422.5,687.7 417.3,687.7 414.6,685.1 412.0,682.5 410.7,678.5 410.7,673.3 408.1,670.7 409.4,666.7 413.3,665.4 409.4,664.1 406.8,666.7 401.5,666.7 397.6,668.1 393.7,669.4 391.1,666.7 385.8,666.7 383.2,669.4 380.6,672.0 378.0,674.6 372.7,674.6 368.8,673.3 367.5,669.4 364.9,666.7 360.9,665.4 357.0,664.1 353.1,662.8 350.4,660.2 347.8,657.6 345.2,655.0 345.2,649.7 347.8,647.1 349.1,643.2 350.4,639.2 351.8,635.3 354.4,632.7 357.0,630.1 359.6,627.4 362.2,624.8 366.2,623.5 368.8,623.5 372.7,624.8 375.3,627.4 379.3,628.8 383.2,630.1 387.1,628.8 387.1,623.5 384.5,620.9 384.5,615.7 387.1,613.0 389.7,610.4 392.4,607.8 396.3,606.5 401.5,606.5 406.8,606.5 409.4,603.9 414.6,603.9 419.9,603.9 422.5,606.5 426.4,607.8 430.4,609.1 433.0,606.5 436.9,605.2 440.8,603.9 444.8,605.2 448.7,606.5 452.6,607.8 455.2,610.4 457.9,613.0 461.8,614.3 464.4,617.0 467.0,619.6 468.3,623.5 471.0,626.1 469.6,630.1 468.3,634.0 465.7,636.6 468.3,639.2 469.6,643.2 474.9,643.2 477.5,645.8 480.1,648.4 484.1,647.1 488.0,645.8 491.9,644.5 494.5,641.9 494.5,636.6 494.5,631.4 497.2,628.8 501.1,627.4 503.7,624.8 506.3,627.4 511.6,627.4 514.2,624.8 516.8,627.4 520.7,628.8 520.7,634.0 520.7,639.2 520.7,644.5 520.7,649.7 518.1,652.3 514.2,653.6 511.6,656.3 507.6,657.6 505.0,660.2 503.7,664.1 502.4,668.1 499.8,670.7 497.2,673.3 493.2,674.6 489.3,675.9 485.4,677.2 480.1,677.2 474.9,677.2 472.3,679.8 469.6,682.5 467.0,685.1 461.8,685.1 456.5,685.1 451.3,685.1 446.1,685.1 443.5,687.7 438.2,687.7 435.6,690.3" fill="#a8c8d8" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="419.9,205.7 414.6,205.7 412.0,203.0 406.8,203.0 402.8,201.7 398.9,200.4 396.3,197.8 393.7,195.2 388.4,195.2 384.5,196.5 380.6,197.8 375.3,197.8 374.0,193.9 370.1,192.6 367.5,189.9 366.2,186.0 368.8,183.4 368.8,178.1 370.1,174.2 372.7,171.6 375.3,169.0 379.3,167.7 383.2,166.4 383.2,163.7 383.2,161.1 384.5,157.2 387.1,154.6 389.7,151.9 389.7,146.7 392.4,144.1 396.3,142.8 397.6,138.8 401.5,137.5 404.2,134.9 408.1,133.6 410.7,131.0 414.6,129.7 417.3,127.1 422.5,127.1 427.7,127.1 433.0,127.1 438.2,127.1 440.8,124.4 444.8,125.8 447.4,128.4 450.0,131.0 452.6,133.6 456.5,134.9 459.2,137.5 461.8,134.9 467.0,134.9 472.3,134.9 477.5,134.9 480.1,137.5 482.7,140.2 485.4,142.8 488.0,145.4 491.9,146.7 493.2,150.6 495.8,153.3 497.2,157.2 501.1,158.5 503.7,161.1 506.3,163.7 511.6,163.7 514.2,166.4 515.5,170.3 518.1,172.9 522.0,174.2 523.4,178.1 523.4,183.4 519.4,184.7 515.5,183.4 512.9,180.8 510.3,178.1 506.3,176.8 501.1,176.8 498.5,179.5 495.8,182.1 493.2,184.7 489.3,186.0 486.7,188.6 482.7,189.9 480.1,187.3 477.5,189.9 474.9,192.6 471.0,193.9 468.3,193.9 464.4,192.6 461.8,189.9 459.2,187.3 455.2,186.0 452.6,183.4 450.0,180.8 446.1,179.5 440.8,179.5 438.2,182.1 435.6,184.7 434.3,188.6 436.9,191.2 440.8,192.6 446.1,192.6 448.7,189.9 451.3,192.6 452.6,196.5 448.7,197.8 446.1,200.4 442.1,201.7 438.2,203.0 434.3,201.7 430.4,200.4 425.1,200.4 422.5,203.0 419.9,205.7" fill="#a8c8d8" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="508.9,624.8 506.3,624.8 505.0,623.5 503.7,622.2 502.4,623.5 501.1,624.8 498.5,624.8 495.8,624.8 494.5,623.5 494.5,620.9 494.5,618.3 494.5,615.7 493.2,614.3 490.6,614.3 488.0,614.3 486.7,613.0 485.4,611.7 484.1,610.4 484.1,607.8 484.1,605.2 485.4,603.9 488.0,603.9 490.6,603.9 493.2,603.9 495.8,603.9 497.2,605.2 498.5,606.5 499.8,607.8 501.1,609.1 503.7,609.1 506.3,609.1 507.6,610.4 508.9,611.7 510.3,613.0 511.6,614.3 514.2,614.3 515.5,615.7 515.5,618.3 514.2,619.6 512.9,620.9 511.6,622.2 510.3,623.5 508.9,624.8" fill="#a8c8d8" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      
+    </g>
+
+    <g class="nation-region" data-nation="fire"
+       onclick="showNationOverlay('fire')">
+      <polygon points="241.7,475.5 233.9,475.5 227.3,474.2 224.7,471.6 220.8,475.5 215.5,472.9 210.3,470.3 202.4,470.3 201.1,463.7 198.5,458.5 194.6,454.5 191.9,449.3 189.3,444.1 184.1,446.7 176.2,446.7 171.0,444.1 167.1,440.1 163.1,441.4 156.6,442.7 150.0,444.1 144.8,441.4 139.6,438.8 136.9,433.6 131.7,431.0 126.5,428.3 123.8,423.1 122.5,416.5 125.1,411.3 121.2,407.4 117.3,403.5 116.0,399.5 119.9,395.6 125.1,393.0 129.1,389.0 130.4,382.5 131.7,375.9 134.3,370.7 136.9,365.5 143.5,364.2 150.0,362.8 157.9,362.8 165.8,362.8 173.6,362.8 178.8,360.2 185.4,361.5 189.3,365.5 194.6,368.1 199.8,370.7 207.7,370.7 212.9,373.3 220.8,373.3 226.0,375.9 228.6,381.2 233.9,383.8 241.7,383.8 247.0,386.4 249.6,391.7 254.8,389.0 261.4,390.4 260.1,396.9 254.8,399.5 249.6,396.9 244.3,399.5 236.5,399.5 231.2,402.1 226.0,404.8 219.5,403.5 212.9,402.1 209.0,398.2 205.0,394.3 197.2,394.3 195.9,400.8 189.3,402.1 188.0,408.7 185.4,413.9 188.0,419.2 193.3,421.8 199.8,423.1 207.7,423.1 212.9,420.5 218.1,417.9 223.4,415.2 228.6,412.6 233.9,415.2 239.1,417.9 244.3,415.2 249.6,412.6 253.5,408.7 257.4,404.8 265.3,404.8 270.5,407.4 275.8,410.0 279.7,413.9 282.3,419.2 285.0,424.4 281.0,428.3 275.8,431.0 270.5,433.6 264.0,434.9 264.0,442.7 258.8,445.4 252.2,446.7 247.0,444.1 244.3,449.3 247.0,451.9 252.2,454.5 253.5,461.1 253.5,468.9 248.3,471.6 243.0,474.2" fill="#8a6030" opacity=".2" transform="translate(4,4)"/>
+      <polygon points="241.7,475.5 233.9,475.5 227.3,474.2 224.7,471.6 220.8,475.5 215.5,472.9 210.3,470.3 202.4,470.3 201.1,463.7 198.5,458.5 194.6,454.5 191.9,449.3 189.3,444.1 184.1,446.7 176.2,446.7 171.0,444.1 167.1,440.1 163.1,441.4 156.6,442.7 150.0,444.1 144.8,441.4 139.6,438.8 136.9,433.6 131.7,431.0 126.5,428.3 123.8,423.1 122.5,416.5 125.1,411.3 121.2,407.4 117.3,403.5 116.0,399.5 119.9,395.6 125.1,393.0 129.1,389.0 130.4,382.5 131.7,375.9 134.3,370.7 136.9,365.5 143.5,364.2 150.0,362.8 157.9,362.8 165.8,362.8 173.6,362.8 178.8,360.2 185.4,361.5 189.3,365.5 194.6,368.1 199.8,370.7 207.7,370.7 212.9,373.3 220.8,373.3 226.0,375.9 228.6,381.2 233.9,383.8 241.7,383.8 247.0,386.4 249.6,391.7 254.8,389.0 261.4,390.4 260.1,396.9 254.8,399.5 249.6,396.9 244.3,399.5 236.5,399.5 231.2,402.1 226.0,404.8 219.5,403.5 212.9,402.1 209.0,398.2 205.0,394.3 197.2,394.3 195.9,400.8 189.3,402.1 188.0,408.7 185.4,413.9 188.0,419.2 193.3,421.8 199.8,423.1 207.7,423.1 212.9,420.5 218.1,417.9 223.4,415.2 228.6,412.6 233.9,415.2 239.1,417.9 244.3,415.2 249.6,412.6 253.5,408.7 257.4,404.8 265.3,404.8 270.5,407.4 275.8,410.0 279.7,413.9 282.3,419.2 285.0,424.4 281.0,428.3 275.8,431.0 270.5,433.6 264.0,434.9 264.0,442.7 258.8,445.4 252.2,446.7 247.0,444.1 244.3,449.3 247.0,451.9 252.2,454.5 253.5,461.1 253.5,468.9 248.3,471.6 243.0,474.2" fill="#c87848" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="336.0,420.5 333.4,420.5 330.8,420.5 329.5,419.2 328.2,417.9 326.9,416.5 326.9,413.9 326.9,411.3 326.9,408.7 328.2,407.4 329.5,406.1 328.2,404.8 325.6,404.8 322.9,404.8 321.6,403.5 320.3,402.1 319.0,400.8 319.0,398.2 320.3,396.9 321.6,395.6 322.9,394.3 325.6,394.3 326.9,395.6 328.2,396.9 329.5,398.2 330.8,399.5 333.4,399.5 336.0,399.5 338.7,399.5 341.3,399.5 342.6,400.8 343.9,402.1 345.2,400.8 343.9,399.5 342.6,398.2 341.3,396.9 340.0,395.6 340.0,393.0 341.3,391.7 342.6,390.4 343.9,389.0 345.2,387.7 346.5,386.4 347.8,385.1 349.1,383.8 350.4,382.5 350.4,379.9 351.8,378.6 353.1,377.3 353.1,374.6 354.4,373.3 355.7,372.0 357.0,370.7 359.6,370.7 360.9,369.4 359.6,368.1 358.3,366.8 358.3,364.2 359.6,362.8 360.9,361.5 362.2,360.2 363.5,358.9 364.9,357.6 367.5,357.6 370.1,357.6 371.4,358.9 372.7,360.2 374.0,358.9 375.3,357.6 378.0,357.6 380.6,357.6 383.2,357.6 384.5,358.9 385.8,360.2 387.1,361.5 388.4,362.8 389.7,364.2 391.1,365.5 392.4,366.8 392.4,369.4 391.1,370.7 389.7,372.0 388.4,373.3 387.1,372.0 385.8,370.7 384.5,369.4 384.5,366.8 383.2,365.5 380.6,365.5 378.0,365.5 375.3,365.5 374.0,364.2 372.7,362.8 371.4,364.2 370.1,365.5 368.8,366.8 368.8,369.4 367.5,370.7 364.9,370.7 363.5,372.0 363.5,374.6 363.5,377.3 362.2,378.6 360.9,379.9 360.9,382.5 360.9,385.1 359.6,386.4 358.3,387.7 357.0,389.0 354.4,389.0 353.1,390.4 354.4,391.7 355.7,393.0 355.7,395.6 357.0,396.9 358.3,398.2 357.0,399.5 355.7,400.8 354.4,402.1 353.1,403.5 351.8,404.8 349.1,404.8 347.8,406.1 349.1,407.4 350.4,408.7 349.1,410.0 347.8,411.3 347.8,413.9 346.5,415.2 343.9,415.2 341.3,415.2 340.0,416.5 338.7,417.9 337.3,419.2 336.0,420.5" fill="#c87848" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="304.6,433.6 302.0,433.6 299.4,433.6 296.7,433.6 294.1,433.6 291.5,433.6 290.2,432.3 290.2,429.6 288.9,428.3 287.6,427.0 287.6,424.4 287.6,421.8 287.6,419.2 286.3,417.9 285.0,416.5 285.0,413.9 285.0,411.3 286.3,410.0 287.6,408.7 288.9,407.4 291.5,407.4 294.1,407.4 295.4,406.1 296.7,404.8 299.4,404.8 302.0,404.8 304.6,404.8 307.2,404.8 309.8,404.8 312.5,404.8 315.1,404.8 316.4,406.1 317.7,407.4 320.3,407.4 321.6,408.7 322.9,410.0 324.2,411.3 324.2,413.9 324.2,416.5 324.2,419.2 324.2,421.8 322.9,423.1 321.6,424.4 320.3,425.7 317.7,425.7 315.1,425.7 313.8,427.0 312.5,428.3 309.8,428.3 308.5,429.6 307.2,431.0 305.9,432.3 304.6,433.6" fill="#c87848" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="182.8,398.2 182.8,395.6 184.1,394.3 185.4,393.0 186.7,391.7 188.0,390.4 186.7,389.0 185.4,387.7 184.1,386.4 182.8,385.1 181.5,383.8 180.2,385.1 181.5,386.4 182.8,387.7 182.8,390.4 182.8,393.0 181.5,394.3 180.2,395.6 180.2,398.2 181.5,399.5 182.8,398.2" fill="#c87848" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      <circle cx="186" cy="347" r="7" fill="#e8e0d0" opacity=".5"/>
+      <circle cx="186" cy="340" r="5" fill="#e8e0d0" opacity=".35"/>
+      <circle cx="213" cy="354" r="6" fill="#e8e0d0" opacity=".45"/>
+      
+    </g>
+
+    <g class="nation-region" data-nation="air"
+       onclick="showNationOverlay('air')">
+      <polygon points="351.8,593.4 349.1,593.4 346.5,593.4 343.9,593.4 342.6,592.1 341.3,590.8 340.0,589.5 338.7,588.1 337.3,586.8 336.0,585.5 333.4,585.5 330.8,585.5 329.5,584.2 328.2,582.9 325.6,582.9 324.2,581.6 322.9,580.3 321.6,579.0 321.6,576.4 320.3,575.0 317.7,575.0 315.1,575.0 312.5,575.0 309.8,575.0 307.2,575.0 304.6,575.0 303.3,573.7 302.0,572.4 300.7,571.1 299.4,569.8 298.1,568.5 299.4,567.2 300.7,565.9 302.0,564.6 303.3,563.3 304.6,561.9 307.2,561.9 309.8,561.9 312.5,561.9 315.1,561.9 316.4,563.3 317.7,564.6 319.0,563.3 317.7,561.9 316.4,560.6 316.4,558.0 317.7,556.7 320.3,556.7 322.9,556.7 324.2,555.4 325.6,554.1 328.2,554.1 330.8,554.1 332.1,555.4 333.4,556.7 334.7,558.0 334.7,560.6 333.4,561.9 332.1,563.3 330.8,564.6 328.2,564.6 325.6,564.6 322.9,564.6 321.6,565.9 322.9,567.2 324.2,568.5 324.2,571.1 325.6,572.4 326.9,571.1 328.2,569.8 330.8,569.8 333.4,569.8 336.0,569.8 338.7,569.8 341.3,569.8 343.9,569.8 345.2,568.5 346.5,567.2 349.1,567.2 350.4,565.9 351.8,564.6 354.4,564.6 357.0,564.6 359.6,564.6 360.9,563.3 359.6,561.9 358.3,560.6 358.3,558.0 357.0,556.7 354.4,556.7 351.8,556.7 350.4,558.0 349.1,559.3 347.8,560.6 346.5,561.9 343.9,561.9 341.3,561.9 340.0,560.6 338.7,559.3 337.3,558.0 336.0,556.7 334.7,555.4 334.7,552.8 333.4,551.5 332.1,550.2 333.4,548.8 334.7,547.5 336.0,546.2 337.3,544.9 338.7,543.6 341.3,543.6 343.9,543.6 346.5,543.6 349.1,543.6 351.8,543.6 354.4,543.6 355.7,544.9 357.0,546.2 359.6,546.2 362.2,546.2 364.9,546.2 367.5,546.2 370.1,546.2 372.7,546.2 375.3,546.2 378.0,546.2 380.6,546.2 383.2,546.2 385.8,546.2 387.1,547.5 388.4,548.8 389.7,550.2 391.1,551.5 392.4,552.8 393.7,554.1 395.0,555.4 396.3,556.7 397.6,558.0 397.6,560.6 398.9,561.9 400.2,563.3 400.2,565.9 398.9,567.2 397.6,568.5 396.3,569.8 393.7,569.8 392.4,571.1 391.1,572.4 388.4,572.4 387.1,573.7 385.8,575.0 383.2,575.0 381.9,576.4 380.6,577.7 378.0,577.7 375.3,577.7 372.7,577.7 371.4,576.4 370.1,575.0 368.8,573.7 367.5,572.4 366.2,573.7 367.5,575.0 368.8,576.4 368.8,579.0 367.5,580.3 366.2,581.6 366.2,584.2 364.9,585.5 363.5,586.8 362.2,588.1 359.6,588.1 358.3,589.5 357.0,590.8 354.4,590.8 353.1,592.1 351.8,593.4" fill="#8a6030" opacity=".2" transform="translate(4,4)"/>
+      <polygon points="351.8,593.4 349.1,593.4 346.5,593.4 343.9,593.4 342.6,592.1 341.3,590.8 340.0,589.5 338.7,588.1 337.3,586.8 336.0,585.5 333.4,585.5 330.8,585.5 329.5,584.2 328.2,582.9 325.6,582.9 324.2,581.6 322.9,580.3 321.6,579.0 321.6,576.4 320.3,575.0 317.7,575.0 315.1,575.0 312.5,575.0 309.8,575.0 307.2,575.0 304.6,575.0 303.3,573.7 302.0,572.4 300.7,571.1 299.4,569.8 298.1,568.5 299.4,567.2 300.7,565.9 302.0,564.6 303.3,563.3 304.6,561.9 307.2,561.9 309.8,561.9 312.5,561.9 315.1,561.9 316.4,563.3 317.7,564.6 319.0,563.3 317.7,561.9 316.4,560.6 316.4,558.0 317.7,556.7 320.3,556.7 322.9,556.7 324.2,555.4 325.6,554.1 328.2,554.1 330.8,554.1 332.1,555.4 333.4,556.7 334.7,558.0 334.7,560.6 333.4,561.9 332.1,563.3 330.8,564.6 328.2,564.6 325.6,564.6 322.9,564.6 321.6,565.9 322.9,567.2 324.2,568.5 324.2,571.1 325.6,572.4 326.9,571.1 328.2,569.8 330.8,569.8 333.4,569.8 336.0,569.8 338.7,569.8 341.3,569.8 343.9,569.8 345.2,568.5 346.5,567.2 349.1,567.2 350.4,565.9 351.8,564.6 354.4,564.6 357.0,564.6 359.6,564.6 360.9,563.3 359.6,561.9 358.3,560.6 358.3,558.0 357.0,556.7 354.4,556.7 351.8,556.7 350.4,558.0 349.1,559.3 347.8,560.6 346.5,561.9 343.9,561.9 341.3,561.9 340.0,560.6 338.7,559.3 337.3,558.0 336.0,556.7 334.7,555.4 334.7,552.8 333.4,551.5 332.1,550.2 333.4,548.8 334.7,547.5 336.0,546.2 337.3,544.9 338.7,543.6 341.3,543.6 343.9,543.6 346.5,543.6 349.1,543.6 351.8,543.6 354.4,543.6 355.7,544.9 357.0,546.2 359.6,546.2 362.2,546.2 364.9,546.2 367.5,546.2 370.1,546.2 372.7,546.2 375.3,546.2 378.0,546.2 380.6,546.2 383.2,546.2 385.8,546.2 387.1,547.5 388.4,548.8 389.7,550.2 391.1,551.5 392.4,552.8 393.7,554.1 395.0,555.4 396.3,556.7 397.6,558.0 397.6,560.6 398.9,561.9 400.2,563.3 400.2,565.9 398.9,567.2 397.6,568.5 396.3,569.8 393.7,569.8 392.4,571.1 391.1,572.4 388.4,572.4 387.1,573.7 385.8,575.0 383.2,575.0 381.9,576.4 380.6,577.7 378.0,577.7 375.3,577.7 372.7,577.7 371.4,576.4 370.1,575.0 368.8,573.7 367.5,572.4 366.2,573.7 367.5,575.0 368.8,576.4 368.8,579.0 367.5,580.3 366.2,581.6 366.2,584.2 364.9,585.5 363.5,586.8 362.2,588.1 359.6,588.1 358.3,589.5 357.0,590.8 354.4,590.8 353.1,592.1 351.8,593.4" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="226.0,318.3 223.4,318.3 220.8,318.3 218.1,318.3 215.5,318.3 212.9,318.3 210.3,318.3 209.0,317.0 207.7,315.7 205.0,315.7 203.7,314.4 202.4,313.1 201.1,311.8 201.1,309.1 199.8,307.8 197.2,307.8 194.6,307.8 191.9,307.8 189.3,307.8 186.7,307.8 184.1,307.8 182.8,309.1 181.5,310.4 178.8,310.4 177.5,309.1 176.2,307.8 173.6,307.8 172.3,306.5 171.0,305.2 169.7,303.9 169.7,301.3 169.7,298.7 169.7,296.0 169.7,293.4 169.7,290.8 171.0,289.5 172.3,288.2 172.3,285.6 173.6,284.2 174.9,282.9 174.9,280.3 176.2,279.0 178.8,279.0 181.5,279.0 182.8,277.7 184.1,276.4 185.4,275.1 186.7,273.8 188.0,272.5 188.0,269.8 189.3,268.5 190.6,267.2 190.6,264.6 190.6,262.0 191.9,260.7 193.3,259.4 194.6,258.1 195.9,256.7 197.2,255.4 199.8,255.4 202.4,255.4 205.0,255.4 207.7,255.4 209.0,256.7 210.3,258.1 212.9,258.1 214.2,259.4 215.5,260.7 216.8,259.4 218.1,258.1 220.8,258.1 223.4,258.1 224.7,259.4 226.0,260.7 228.6,260.7 231.2,260.7 233.9,260.7 236.5,260.7 239.1,260.7 241.7,260.7 244.3,260.7 245.7,259.4 247.0,258.1 249.6,258.1 252.2,258.1 254.8,258.1 257.4,258.1 258.8,259.4 258.8,262.0 260.1,263.3 261.4,264.6 260.1,265.9 258.8,267.2 258.8,269.8 258.8,272.5 258.8,275.1 257.4,276.4 256.1,277.7 254.8,279.0 252.2,279.0 249.6,279.0 248.3,280.3 247.0,281.6 244.3,281.6 243.0,282.9 241.7,284.2 239.1,284.2 237.8,285.6 236.5,286.9 235.2,288.2 233.9,289.5 232.6,290.8 231.2,292.1 229.9,290.8 228.6,289.5 226.0,289.5 224.7,288.2 223.4,286.9 222.1,285.6 220.8,284.2 219.5,282.9 219.5,280.3 218.1,279.0 215.5,279.0 212.9,279.0 210.3,279.0 209.0,280.3 209.0,282.9 209.0,285.6 207.7,286.9 206.4,288.2 205.0,289.5 203.7,290.8 203.7,293.4 205.0,294.7 207.7,294.7 210.3,294.7 212.9,294.7 215.5,294.7 216.8,296.0 218.1,297.3 220.8,297.3 222.1,298.7 223.4,300.0 226.0,300.0 227.3,301.3 228.6,302.6 229.9,303.9 228.6,305.2 227.3,306.5 227.3,309.1 228.6,310.4 229.9,311.8 229.9,314.4 228.6,315.7 227.3,317.0 226.0,318.3" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="715.9,548.8 713.3,548.8 712.0,547.5 710.7,546.2 709.4,544.9 709.4,542.3 708.1,541.0 706.7,539.7 706.7,537.1 706.7,534.4 708.1,533.1 710.7,533.1 712.0,531.8 713.3,530.5 715.9,530.5 718.5,530.5 719.8,529.2 721.2,527.9 723.8,527.9 726.4,527.9 727.7,526.6 727.7,524.0 726.4,522.7 725.1,521.3 723.8,520.0 722.5,518.7 721.2,517.4 719.8,518.7 718.5,520.0 717.2,518.7 717.2,516.1 717.2,513.5 717.2,510.9 717.2,508.2 717.2,505.6 718.5,504.3 719.8,503.0 721.2,501.7 722.5,500.4 723.8,499.1 725.1,497.8 723.8,496.5 721.2,496.5 718.5,496.5 717.2,495.1 715.9,493.8 714.6,492.5 713.3,491.2 712.0,489.9 712.0,487.3 712.0,484.7 712.0,482.0 713.3,480.7 714.6,479.4 715.9,478.1 717.2,476.8 718.5,475.5 721.2,475.5 722.5,474.2 722.5,471.6 721.2,470.3 719.8,468.9 719.8,466.3 719.8,463.7 719.8,461.1 719.8,458.5 721.2,457.2 722.5,455.8 723.8,454.5 726.4,454.5 727.7,453.2 729.0,451.9 731.6,451.9 734.2,451.9 736.9,451.9 739.5,451.9 742.1,451.9 743.4,453.2 744.7,454.5 747.3,454.5 748.7,455.8 748.7,458.5 750.0,459.8 752.6,459.8 755.2,459.8 757.8,459.8 759.1,461.1 760.4,462.4 763.1,462.4 764.4,463.7 765.7,465.0 767.0,466.3 768.3,467.6 769.6,468.9 769.6,471.6 769.6,474.2 769.6,476.8 769.6,479.4 770.9,480.7 772.2,482.0 770.9,483.4 769.6,484.7 769.6,487.3 768.3,488.6 767.0,489.9 765.7,491.2 763.1,491.2 761.8,492.5 760.4,493.8 759.1,495.1 757.8,496.5 755.2,496.5 753.9,497.8 752.6,499.1 751.3,500.4 750.0,501.7 747.3,501.7 744.7,501.7 743.4,503.0 742.1,504.3 740.8,505.6 740.8,508.2 740.8,510.9 742.1,512.2 743.4,513.5 744.7,514.8 746.0,516.1 744.7,517.4 743.4,518.7 743.4,521.3 743.4,524.0 743.4,526.6 743.4,529.2 743.4,531.8 743.4,534.4 742.1,535.8 740.8,537.1 739.5,538.4 736.9,538.4 735.6,539.7 734.2,541.0 731.6,541.0 729.0,541.0 727.7,542.3 726.4,543.6 723.8,543.6 722.5,544.9 721.2,546.2 718.5,546.2 717.2,547.5 715.9,548.8" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="291.5,564.6 288.9,564.6 286.3,564.6 283.6,564.6 281.0,564.6 279.7,563.3 278.4,561.9 277.1,560.6 277.1,558.0 275.8,556.7 273.2,556.7 270.5,556.7 269.2,555.4 269.2,552.8 267.9,551.5 266.6,550.2 266.6,547.5 266.6,544.9 267.9,543.6 269.2,542.3 270.5,541.0 271.9,539.7 273.2,538.4 274.5,539.7 275.8,541.0 278.4,541.0 281.0,541.0 282.3,539.7 283.6,538.4 286.3,538.4 288.9,538.4 291.5,538.4 292.8,539.7 294.1,541.0 295.4,542.3 295.4,544.9 296.7,546.2 298.1,544.9 299.4,543.6 300.7,542.3 302.0,541.0 304.6,541.0 305.9,539.7 305.9,537.1 305.9,534.4 305.9,531.8 305.9,529.2 305.9,526.6 305.9,524.0 305.9,521.3 305.9,518.7 307.2,517.4 309.8,517.4 311.2,516.1 312.5,514.8 315.1,514.8 316.4,516.1 316.4,518.7 316.4,521.3 315.1,522.7 313.8,524.0 315.1,525.3 316.4,526.6 316.4,529.2 317.7,530.5 320.3,530.5 322.9,530.5 324.2,531.8 325.6,533.1 328.2,533.1 329.5,534.4 330.8,535.8 332.1,537.1 332.1,539.7 332.1,542.3 330.8,543.6 329.5,544.9 328.2,546.2 326.9,547.5 325.6,548.8 324.2,550.2 322.9,551.5 321.6,552.8 320.3,554.1 317.7,554.1 316.4,555.4 315.1,556.7 313.8,558.0 312.5,559.3 309.8,559.3 308.5,558.0 307.2,556.7 304.6,556.7 303.3,555.4 302.0,554.1 299.4,554.1 298.1,552.8 296.7,551.5 295.4,550.2 294.1,548.8 292.8,550.2 294.1,551.5 295.4,552.8 295.4,555.4 295.4,558.0 295.4,560.6 294.1,561.9 292.8,563.3 291.5,564.6" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="419.9,567.2 417.3,567.2 415.9,565.9 414.6,564.6 413.3,563.3 412.0,561.9 409.4,561.9 408.1,560.6 406.8,559.3 405.5,558.0 404.2,556.7 402.8,555.4 404.2,554.1 405.5,552.8 406.8,551.5 409.4,551.5 410.7,550.2 412.0,548.8 413.3,547.5 414.6,546.2 415.9,544.9 417.3,543.6 418.6,542.3 419.9,541.0 422.5,541.0 425.1,541.0 427.7,541.0 430.4,541.0 431.7,539.7 433.0,538.4 434.3,537.1 435.6,535.8 436.9,534.4 438.2,533.1 440.8,533.1 442.1,531.8 443.5,530.5 446.1,530.5 448.7,530.5 451.3,530.5 453.9,530.5 455.2,531.8 456.5,533.1 457.9,534.4 459.2,535.8 461.8,535.8 463.1,537.1 464.4,538.4 467.0,538.4 468.3,537.1 469.6,535.8 472.3,535.8 474.9,535.8 477.5,535.8 478.8,537.1 480.1,538.4 481.4,539.7 481.4,542.3 481.4,544.9 481.4,547.5 480.1,548.8 477.5,548.8 474.9,548.8 472.3,548.8 469.6,548.8 467.0,548.8 465.7,547.5 464.4,546.2 461.8,546.2 460.5,547.5 459.2,548.8 457.9,550.2 456.5,551.5 455.2,552.8 453.9,554.1 452.6,555.4 452.6,558.0 451.3,559.3 450.0,560.6 448.7,561.9 447.4,563.3 446.1,564.6 443.5,564.6 440.8,564.6 439.5,563.3 438.2,561.9 436.9,563.3 435.6,564.6 433.0,564.6 430.4,564.6 427.7,564.6 425.1,564.6 422.5,564.6 421.2,565.9 419.9,567.2" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="446.1,517.4 443.5,517.4 440.8,517.4 438.2,517.4 435.6,517.4 434.3,516.1 433.0,514.8 431.7,513.5 430.4,512.2 427.7,512.2 426.4,510.9 425.1,509.6 422.5,509.6 419.9,509.6 417.3,509.6 415.9,510.9 414.6,512.2 412.0,512.2 409.4,512.2 408.1,510.9 408.1,508.2 408.1,505.6 408.1,503.0 409.4,501.7 412.0,501.7 414.6,501.7 415.9,500.4 417.3,499.1 418.6,497.8 419.9,496.5 421.2,497.8 422.5,499.1 425.1,499.1 426.4,500.4 427.7,501.7 430.4,501.7 433.0,501.7 435.6,501.7 436.9,503.0 438.2,504.3 439.5,505.6 440.8,506.9 442.1,505.6 440.8,504.3 439.5,503.0 440.8,501.7 442.1,500.4 442.1,497.8 443.5,496.5 446.1,496.5 448.7,496.5 451.3,496.5 452.6,497.8 453.9,499.1 455.2,500.4 455.2,503.0 453.9,504.3 452.6,505.6 451.3,506.9 450.0,508.2 450.0,510.9 450.0,513.5 448.7,514.8 447.4,516.1 446.1,517.4" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="278.4,281.6 275.8,281.6 273.2,281.6 271.9,280.3 270.5,279.0 267.9,279.0 266.6,277.7 265.3,276.4 264.0,275.1 264.0,272.5 264.0,269.8 264.0,267.2 264.0,264.6 264.0,262.0 265.3,260.7 266.6,259.4 267.9,258.1 269.2,256.7 270.5,255.4 271.9,254.1 271.9,251.5 273.2,250.2 274.5,248.9 275.8,247.6 277.1,246.3 278.4,245.0 281.0,245.0 283.6,245.0 286.3,245.0 288.9,245.0 291.5,245.0 294.1,245.0 296.7,245.0 299.4,245.0 300.7,246.3 300.7,248.9 299.4,250.2 298.1,251.5 296.7,252.8 295.4,254.1 294.1,255.4 292.8,256.7 292.8,259.4 291.5,260.7 290.2,262.0 288.9,263.3 287.6,262.0 286.3,260.7 285.0,262.0 285.0,264.6 285.0,267.2 285.0,269.8 285.0,272.5 285.0,275.1 283.6,276.4 281.0,276.4 279.7,277.7 279.7,280.3 278.4,281.6" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="417.3,585.5 414.6,585.5 412.0,585.5 409.4,585.5 408.1,584.2 406.8,582.9 404.2,582.9 401.5,582.9 398.9,582.9 396.3,582.9 393.7,582.9 392.4,581.6 391.1,580.3 389.7,579.0 388.4,577.7 387.1,576.4 388.4,575.0 391.1,575.0 392.4,573.7 393.7,572.4 396.3,572.4 398.9,572.4 400.2,571.1 401.5,569.8 402.8,568.5 404.2,567.2 405.5,565.9 406.8,564.6 409.4,564.6 410.7,565.9 412.0,567.2 413.3,568.5 414.6,569.8 417.3,569.8 418.6,571.1 419.9,572.4 421.2,573.7 421.2,576.4 421.2,579.0 421.2,581.6 419.9,582.9 418.6,584.2 417.3,585.5" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="414.6,543.6 412.0,543.6 409.4,543.6 408.1,542.3 406.8,541.0 405.5,539.7 405.5,537.1 404.2,535.8 402.8,534.4 401.5,533.1 398.9,533.1 397.6,531.8 396.3,530.5 395.0,529.2 396.3,527.9 397.6,526.6 397.6,524.0 398.9,522.7 401.5,522.7 404.2,522.7 405.5,524.0 406.8,525.3 409.4,525.3 410.7,524.0 412.0,522.7 414.6,522.7 417.3,522.7 419.9,522.7 421.2,524.0 421.2,526.6 422.5,527.9 423.8,529.2 423.8,531.8 423.8,534.4 422.5,535.8 421.2,537.1 419.9,538.4 418.6,539.7 417.3,541.0 415.9,542.3 414.6,543.6" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="199.8,323.5 197.2,323.5 194.6,323.5 191.9,323.5 190.6,322.2 189.3,320.9 188.0,319.6 186.7,318.3 185.4,317.0 185.4,314.4 186.7,313.1 188.0,311.8 189.3,310.4 191.9,310.4 194.6,310.4 197.2,310.4 198.5,311.8 198.5,314.4 199.8,315.7 201.1,317.0 201.1,319.6 201.1,322.2 199.8,323.5" fill="#ddd8c0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      
+      
+      <rect x="255" y="247" width="11" height="7" rx="1" fill="#e0d4b0" stroke="#2a1a08" stroke-width="1"/>
+      
+    </g>
+
+    <g transform="translate(844,768)">
+      <circle cx="0" cy="0" r="19" fill="#e8d8b8" stroke="#2a1a08" stroke-width="1.5"/>
+      <line x1="0" y1="-14" x2="0" y2="14" stroke="#2a1a08" stroke-width="1.2"/>
+      <line x1="-14" y1="0" x2="14" y2="0" stroke="#2a1a08" stroke-width="1.2"/>
+      <polygon points="0,-14 -4,-5 4,-5" fill="#8a3818"/>
+      <polygon points="0,14 -4,5 4,5" fill="#e8d8b8" stroke="#2a1a08" stroke-width=".8"/>
+      <text x="0" y="-17" text-anchor="middle" font-family="Cinzel,serif" font-size="8" fill="#2a1a08" font-weight="bold">N</text>
+      <text x="0" y="26" text-anchor="middle" font-family="Cinzel,serif" font-size="7" fill="#2a1a08">S</text>
+      <text x="-20" y="4" text-anchor="middle" font-family="Cinzel,serif" font-size="7" fill="#2a1a08">O</text>
+      <text x="20" y="4" text-anchor="middle" font-family="Cinzel,serif" font-size="7" fill="#2a1a08">E</text>
+      <circle cx="0" cy="0" r="2.5" fill="#2a1a08"/>
+    </g>
+
+    
+    <line x1="316" y1="811" x2="584" y2="811" stroke="#5a3a18" stroke-width=".6" opacity=".3"/>
+  </svg>
+    </div>
+
+  </section>
+
+  <div id="nations-grid">
+    <div class="nation-card water" onclick="showNationOverlay('water')">
+      <span class="card-icon card-icon-water"></span>
+      <h3 class="card-title">Tribo da Água</h3>
+      <p class="card-preview">Mestres da água e do gelo, os waterbenders moldam as marés e os oceanos com graciosidade e determinação.</p>
+      <div class="card-cta">Explorar Nação <span>→</span></div>
+    </div>
+    <div class="nation-card earth" onclick="showNationOverlay('earth')">
+      <span class="card-icon card-icon-earth"></span>
+      <h3 class="card-title">Reino da Terra</h3>
+      <p class="card-preview">A maior nação do mundo, os earthbenders são resistentes e inabaláveis como a própria terra que controlam.</p>
+      <div class="card-cta">Explorar Nação <span>→</span></div>
+    </div>
+    <div class="nation-card fire" onclick="showNationOverlay('fire')">
+      <span class="card-icon card-icon-fire"></span>
+      <h3 class="card-title">Nação do Fogo</h3>
+      <p class="card-preview">Potenciados pelo sol e pela força interior, os firebenders dominam com intensidade e ambição imperial.</p>
+      <div class="card-cta">Explorar Nação <span>→</span></div>
+    </div>
+    <div class="nation-card air" onclick="showNationOverlay('air')">
+      <span class="card-icon card-icon-air"></span>
+      <h3 class="card-title">Nómadas do Ar</h3>
+      <p class="card-preview">Os mais livres de todos — os airbenders viviam em paz nos quatro templos das montanhas, até ao genocídio.</p>
+      <div class="card-cta">Explorar Nação <span>→</span></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-symbol">☯</span>
+    <p>Avatar: The Last Airbender foi criado por Michael Dante DiMartino e Bryan Konietzko.</p>
+    <p style="margin-top:.5rem;font-size:.7rem;opacity:.4">Esta é uma experiência fan-made. Todos os direitos pertencem aos seus respectivos criadores.</p>
+  </footer>
+</div>
+
+<!-- = NATION OVERLAY -->
+<div id="nation-overlay">
+  <div class="backdrop" onclick="closeNationOverlay()"></div>
+  <div class="panel" id="panel">
+    <div class="panel-head">
+      <div class="panel-top">
+        <span class="nation-sym" id="nation-sym"></span>
+        <button class="close-btn" onclick="closeNationOverlay()">✕</button>
+      </div>
+      <h2 class="panel-name" id="panel-name"></h2>
+      <p class="panel-tagline" id="panel-tagline"></p>
+    </div>
+    <div class="panel-body">
+      <canvas class="deco-canvas" id="element-canvas"></canvas>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setTab('element',this)">Elemento</button>
+        <button class="tab-btn" onclick="setTab('culture',this)">Cultura</button>
+        <button class="tab-btn" onclick="setTab('facts',this)">Curiosidades</button>
+        <button class="tab-btn" onclick="setTab('characters',this)">Personagens</button>
+      </div>
+      <div class="tab-pane active" id="tab-element">
+        <div class="info-block"><h3>O Elemento</h3><p id="content-element"></p></div>
+        <div class="info-block"><h3>Filosofia</h3><p id="content-philosophy"></p></div>
+        <div class="info-block"><h3>Técnicas Especiais</h3><p id="content-techniques"></p></div>
+      </div>
+      <div class="tab-pane" id="tab-culture">
+        <div class="info-block"><h3>Descrição da Nação</h3><p id="content-culture"></p></div>
+        <div class="info-block"><h3>Locais Importantes</h3><p id="content-places"></p></div>
+        <div class="info-block"><h3>Tradições e Arte</h3><p id="content-traditions"></p></div>
+      </div>
+      <div class="tab-pane" id="tab-facts">
+        <div class="info-block"><h3>Factos e Curiosidades</h3><ul class="facts-list" id="facts-list"></ul></div>
+      </div>
+      <div class="tab-pane" id="tab-characters">
+        <div class="chars-grid" id="chars-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="char-overlay">
+  <div class="backdrop" onclick="backFromCharacter()"></div>
+  <div class="char-panel" id="char-panel">
+    <div class="char-panel-head">
+      <div class="char-panel-top">
+        <div class="char-nation-tag" id="char-nation-tag"></div>
+        <button class="close-btn" onclick="backFromCharacter()">✕</button>
+      </div>
+      <div class="char-layout">
+        <div class="char-portrait-lg" id="char-portrait-lg"></div>
+        <div class="char-meta">
+          <h2 class="char-name" id="char-name"></h2>
+          <p class="char-title" id="char-title"></p>
+          <blockquote class="char-quote" id="char-quote"></blockquote>
+        </div>
+      </div>
+    </div>
+    <div class="char-panel-body">
+      <div class="char-tabs">
+        <button class="ctab-btn active" onclick="setCharTab('bio',this)">Bio</button>
+        <button class="ctab-btn" onclick="setCharTab('personality',this)">Personalidade</button>
+        <button class="ctab-btn" onclick="setCharTab('arc',this)">Arco</button>
+        <button class="ctab-btn" onclick="setCharTab('abilities',this)">Capacidades</button>
+      </div>
+      <div class="ctab-pane active" id="ctab-bio">
+        <p id="char-bio"></p>
+        <div class="char-stats" id="char-stats"></div>
+      </div>
+      <div class="ctab-pane" id="ctab-personality">
+        <p id="char-personality"></p>
+      </div>
+      <div class="ctab-pane" id="ctab-arc">
+        <p id="char-arc"></p>
+      </div>
+      <div class="ctab-pane" id="ctab-abilities">
+        <ul class="skills" id="char-abilities"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const nations = {
+  water:{
+    name:"Tribo da Água",tagline:"Adaptação · Perseverança · Cura",color:"#7aaec8",
+    element:"A água é o elemento da adaptação. Os waterbenders aproveitam a fluidez da água para criar movimentos circulares e fluidos, redirecionando e desviando forças inimigas em vez de as enfrentar diretamente. É um elemento em constante mudança — pode ser suave como a chuva ou devastador como uma tempestade.",
+    philosophy:"A filosofia do waterbending baseia-se no fluxo e na mudança. Os praticantes aprendem a ceder perante a força adversária para depois a redirecionar — a força vem não da resistência, mas da fluidez.",
+    techniques:"Bloodbending (só durante a lua cheia), Healing (curar ferimentos), Plantbending, Ice Spikes, Water Whip, Waterspout, e controlo das marés com a força da lua.",
+    culture:"As tribos da água habitam nos polos Norte e Sul do mundo. A Tribo do Norte é uma civilização sofisticada construída dentro de muralhas de gelo, com canais de água cristalina a percorrer as ruas. Ambas veneram a Lua e o Oceano como os primeiros waterbenders.",
+    places:"Cidade do Polo Norte, Tribo da Água do Sul, Santuário da Lua e do Oceano, e os Oasis sagrados nos polos.",
+    traditions:"A Dança da Lua celebra os espíritos Tui e La. A arte da cura é ensinada com dedicação. Música e contos orais preservam a história tribal.",
+    facts:[
+      "A Lua cheia amplifica exponencialmente os poderes dos waterbenders.",
+      "Os primeiros waterbenders aprenderam observando a Lua a puxar as marés.",
+      "Katara é a última mestre waterbender do Polo Sul antes dos eventos da série.",
+      "O Bloodbending é considerado a técnica mais obscura do waterbending.",
+      "A água tem quatro estados que os waterbenders podem manipular.",
+      "Os waterbenders podem usar a humidade no ar para criar água em ambientes secos."
+    ],
+    characters:["katara","sokka","yue","pakku"]
+  },
+  earth:{
+    name:"Reino da Terra",tagline:"Resiliência · Força · Persistência",color:"#8a7030",
+    element:"A terra é o elemento da substância. Os earthbenders controlam a rocha, o solo e os minerais usando movimentos diretos e poderosos. É sobre sentir a terra sob os pés e dominar a sua força bruta.",
+    philosophy:"O earthbending baseia-se na filosofia 'Espera e luta' — o earthbender aguarda o momento certo e depois golpeia com força devastadora. A mentalidade é de pedra: inabalável, persistente e resoluta.",
+    techniques:"Seismic Sense, Metalbending (criado por Toph), Lavabending, Sandbending, Crystal Gliding, Earth Armor, Rock Avalanche, e terramotos localizados.",
+    culture:"O Reino da Terra é a maior nação do mundo. Ba Sing Se, a capital, é uma cidade-estado murada com anéis concêntricos que separam as classes sociais, governada pelo Rei da Terra.",
+    places:"Ba Sing Se, Omashu, Serpent's Pass, Foggy Swamp, The Drill, e as minas de cristal verde.",
+    traditions:"Festivais das estações com torneios de earthbending. Arte da cerâmica e escultura em pedra. Protocolos sociais rígidos separados por muros literais em Ba Sing Se.",
+    facts:[
+      "Toph Beifong inventou o Metalbending ao perceber que o metal é terra muito refinada.",
+      "Ba Sing Se nunca caiu durante toda a guerra — até os eventos do final da 2ª temporada.",
+      "O Foggy Swamp tem uma tribo única que desenvolveu o Plantbending.",
+      "Os earthbenders cegos como Toph 'vêem' através de vibrações sísmicas.",
+      "Omashu tem um sistema de entrega por slides de pedra.",
+      "A Dai Li é a polícia secreta de Ba Sing Se."
+    ],
+    characters:["toph","suki","bumi","jet"]
+  },
+  fire:{
+    name:"Nação do Fogo",tagline:"Paixão · Poder · Determinação",color:"#c87848",
+    element:"O fogo é o elemento do poder. Os firebenders CRIAM o seu elemento a partir do chi interior — daí o seu poder inigualável. Ao contrário dos outros, o firebender não depende de fonte externa.",
+    philosophy:"O firebending original baseava-se na energia vital do dragão. O Firelord Sozin perverteu esta filosofia para a conquista imperial. Zuko e Aang reaprenderam o 'verdadeiro fogo' com os últimos dragões.",
+    techniques:"Lightning Generation, Lightning Redirection (técnica de Iroh), Combustionbending, Blue Fire (Azula), Breath of Fire, Fire Daggers, Fire Shield.",
+    culture:"A Nação do Fogo é uma monarquia imperial tecnologicamente avançada construída em ilhas vulcânicas. Cultura marcada pela militarização, honra familiar e ambição conquistadora.",
+    places:"Capital da Nação do Fogo, Templo do Fogo, Prisão Boiling Rock, Crescent Island, Ilha do Dragão.",
+    traditions:"O Agni Kai é um duelo sagrado de honra. O Dia da Cidade é feriado nacional. Teatro importante (Ember Island Players). A família real aprende firebending desde a infância.",
+    facts:[
+      "O Cometa de Sozin amplifica os poderes dos firebenders exponencialmente.",
+      "Azula é a única firebender conhecida capaz de gerar fogo azul.",
+      "O General Iroh foi o primeiro a redirecionar relâmpagos, adaptando técnicas de waterbending.",
+      "Os dragões foram os primeiros firebenders.",
+      "Iroh estudou todas as nações para melhorar o seu firebending.",
+      "Zuko tem uma cicatriz no rosto causada pelo próprio pai num Agni Kai."
+    ],
+    characters:["zuko","iroh","azula","mai","ty_lee","ozai","roku"]
+  },
+  air:{
+    name:"Nómadas do Ar",tagline:"Liberdade · Paz · Espiritualidade",color:"#b0a060",
+    element:"O ar é o elemento da liberdade. Os airbenders controlam o vento e as correntes com movimentos circulares e evasivos. São os mais espirituais de todos — conexão única entre o mundo físico e espiritual.",
+    philosophy:"A filosofia airbender baseia-se na não-violência e na libertação do ego material. Esta paz interior dava uma conexão espiritual única. Aang nunca abandonou os seus princípios mesmo sendo o último do seu povo.",
+    techniques:"Air Scooter (invenção de Aang), Air Shield, Air Spout, Enhanced Speed, Breath of Wind, Air Blade, Sound Manipulation, e o Estado Avatar.",
+    culture:"Os Nómadas do Ar viviam em quatro templos nas montanhas mais altas do mundo. Eram monges de estilo de vida vegetariano e contemplativo. O seu genocídio foi um dos eventos mais trágicos da série.",
+    places:"Templo do Ar do Sul (lar de Aang), Templo do Norte, Templo do Este, Templo do Oeste (suspenso sob abismos).",
+    traditions:"Meditação diária essencial. Cerimonial do Tatoo (flechas) para mestres. Cada airbender recebia o seu bison voador ao nascer.",
+    facts:[
+      "O genocídio dos Nómadas do Ar ocorreu no dia do Cometa de Sozin.",
+      "Aang dormiu em estado de meditação durante um século dentro de um iceberg.",
+      "Todos os airbenders eram benders — única nação com 100% de capacidade.",
+      "O Air Scooter foi inventado por Aang — nenhum outro dominou esta técnica.",
+      "Os Sky Bisons inspiraram o airbending — os humanos aprenderam com eles.",
+      "Aang é vegetariano estrito — nunca abandona este princípio."
+    ],
+    characters:["aang","tenzin","gyatso","momo","appa"]
+  }
+};
+
+let currentView = 'intro';
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  window.scrollTo(0,0);
+  currentView = id;
+}
+
+function showNationOverlay(nation) {
+  const data = nations[nation];
+  const panel = document.getElementById('panel');
+  panel.setAttribute('data-nation', nation);
+
+  document.getElementById('nation-sym').innerHTML = `<span class="nation-dot" style="background:${data.color}"></span>`;
+  [['panel-name','name'],['panel-tagline','tagline'],['content-element','element'],
+   ['content-philosophy','philosophy'],['content-techniques','techniques'],
+   ['content-culture','culture'],['content-places','places'],['content-traditions','traditions']
+  ].forEach(([id,key]) => document.getElementById(id).textContent = data[key]);
+
+  document.getElementById('facts-list').innerHTML = data.facts.map(f => `<li>${f}</li>`).join('');
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(c => c.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+  document.getElementById('tab-element').classList.add('active');
+
+  const grid = document.getElementById('chars-grid');
+  if (grid && data.characters) {
+    grid.innerHTML = data.characters.map(id => {
+      const c = characters[id];
+      if (!c) return '';
+      return `<div class="char-card" onclick="openCharacter('${id}','${nation}')">
+        <div class="char-portrait">${getCharPortrait(id, c.nation)}
+          <div class="char-badge">${c.badge}</div></div>
+        <div class="char-label">
+          <div class="char-label-name">${c.name}</div>
+          <div class="char-label-role">${c.title}</div>
+        </div></div>`;
+    }).join('');
+  }
+
+  document.getElementById('nation-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  startElementAnimation(nation);
+}
+
+function closeNationOverlay() {
+  document.getElementById('nation-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if (canvasAnimId) { cancelAnimationFrame(canvasAnimId); canvasAnimId = null; }
+}
+
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeNationOverlay(); });
+
+function setTab(name, btn) {
+  btn.closest('.panel-body').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.closest('.panel-body').querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+let canvasAnimId = null;
+
+function startElementAnimation(nation) {
+  const canvas = document.getElementById('element-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 700;
+  if (canvasAnimId) cancelAnimationFrame(canvasAnimId);
+  const animFn = {water:animWater, earth:animEarth, fire:animFire, air:animAir}[nation] || animAir;
+  animFn(ctx, canvas);
+}
+
+function animWater(ctx, canvas) {
+  const W = canvas.width, H = canvas.height;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0a2030'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(126,180,210,${0.15 + i * 0.12})`;
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= W; x += 2) {
+        const y = H/2 + Math.sin((x / 80) + t + i * 0.8) * (10 + i * 6) + Math.sin((x / 40) + t * 1.3) * 4;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(126,180,210,0.04)';
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 2) {
+      const y = H/2 + Math.sin((x / 80) + t) * 18 + Math.sin((x / 40) + t * 1.3) * 4;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    t += 0.018;
+    canvasAnimId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function animEarth(ctx, canvas) {
+  const W = canvas.width, H = canvas.height;
+  const rocks = Array.from({length: 12}, () => ({
+    x: Math.random() * W, y: H * 0.3 + Math.random() * H * 0.5,
+    r: 6 + Math.random() * 16, vy: -0.2 - Math.random() * 0.3,
+    phase: Math.random() * Math.PI * 2
+  }));
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0a1a05'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1a3010'; ctx.fillRect(0, H * 0.7, W, H * 0.3);
+    rocks.forEach(rock => {
+      rock.y += rock.vy + Math.sin(t * 0.5 + rock.phase) * 0.15;
+      if (rock.y < -rock.r) rock.y = H + rock.r;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(120,100,48,${0.6 + Math.sin(t + rock.phase) * 0.2})`;
+      ctx.arc(rock.x, rock.y, rock.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(180,150,80,0.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    t += 0.02;
+    canvasAnimId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function animFire(ctx, canvas) {
+  const W = canvas.width, H = canvas.height;
+  const particles = Array.from({length: 60}, () => ({
+    x: W * 0.2 + Math.random() * W * 0.6,
+    y: H + Math.random() * 20,
+    vx: (Math.random() - 0.5) * 1.2,
+    vy: -(1.5 + Math.random() * 2.5),
+    life: Math.random(),
+    maxLife: 0.6 + Math.random() * 0.4,
+    size: 3 + Math.random() * 8
+  }));
+  function draw() {
+    ctx.fillStyle = 'rgba(32,8,8,0.3)'; ctx.fillRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+      if (p.life <= 0) {
+        p.x = W * 0.2 + Math.random() * W * 0.6;
+        p.y = H + 10; p.life = p.maxLife;
+        p.vx = (Math.random() - 0.5) * 1.2;
+        p.vy = -(1.5 + Math.random() * 2.5);
+      }
+      const alpha = p.life / p.maxLife;
+      const r = Math.floor(220 + 35 * alpha);
+      const g = Math.floor(80 * alpha);
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${r},${g},0,${alpha * 0.8})`;
+      ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    canvasAnimId = requestAnimationFrame(draw);
+  }
+  ctx.fillStyle = '#200808'; ctx.fillRect(0, 0, W, H);
+  draw();
+}
+
+function animAir(ctx, canvas) {
+  const W = canvas.width, H = canvas.height;
+  const streaks = Array.from({length: 20}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    len: 30 + Math.random() * 80, speed: 1.5 + Math.random() * 2.5,
+    alpha: 0.1 + Math.random() * 0.25, vy: (Math.random() - 0.5) * 0.3
+  }));
+  let t = 0;
+  function draw() {
+    ctx.fillStyle = 'rgba(24,16,8,0.25)'; ctx.fillRect(0, 0, W, H);
+    streaks.forEach(s => {
+      s.x += s.speed;
+      s.y += s.vy + Math.sin(t * 0.3 + s.x / 100) * 0.2;
+      if (s.x > W + s.len) s.x = -s.len;
+      if (s.y < 0 || s.y > H) s.vy *= -1;
+      const grad = ctx.createLinearGradient(s.x - s.len, s.y, s.x, s.y);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(1, `rgba(210,192,144,${s.alpha})`);
+      ctx.beginPath();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.moveTo(s.x - s.len, s.y); ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+    });
+    t += 0.02;
+    canvasAnimId = requestAnimationFrame(draw);
+  }
+  ctx.fillStyle = '#181008'; ctx.fillRect(0, 0, W, H);
+  draw();
+}
+
+function getNationDecoSVG(nation) {
+  const ink = '#2a1a08', ink2 = '#5a3a18', ink3 = '#8a6030';
+  const svgs = {
+
+    water: `
+      <style>
+        @keyframes waveSlide { from { transform: translateX(0) } to { transform: translateX(-88px) } }
+        .wg { animation: waveSlide 6s linear infinite; }
+        .wg2{ animation: waveSlide 9s linear infinite; }
+      </style>
+      <rect width="700" height="120" fill="#dce8f0"/>
+      <g class="wg">
+        <path d="M0,72 Q22,64 44,72 Q66,80 88,72 Q110,64 132,72 Q154,80 176,72 Q198,64 220,72 Q242,80 264,72 Q286,64 308,72 Q330,80 352,72 Q374,64 396,72 Q418,80 440,72 Q462,64 484,72 Q506,80 528,72 Q550,64 572,72 Q594,80 616,72 Q638,64 660,72 Q682,80 704,72 Q726,64 748,72 Q770,80 792,72"
+              fill="none" stroke="#8ab8cc" stroke-width="1.2" opacity=".5"/>
+        <path d="M0,84 Q22,76 44,84 Q66,92 88,84 Q110,76 132,84 Q154,92 176,84 Q198,76 220,84 Q242,92 264,84 Q286,76 308,84 Q330,92 352,84 Q374,76 396,84 Q418,92 440,84 Q462,76 484,84 Q506,92 528,84 Q550,76 572,84 Q594,92 616,84 Q638,76 660,84 Q682,92 704,84 Q726,76 748,84 Q770,92 792,84"
+              fill="none" stroke="#7aacc0" stroke-width="1" opacity=".4"/>
+        <path d="M0,96 Q22,90 44,96 Q66,102 88,96 Q110,90 132,96 Q154,102 176,96 Q198,90 220,96 Q242,102 264,96 Q286,90 308,96 Q330,102 352,96 Q374,90 396,96 Q418,102 440,96 Q462,90 484,96 Q506,102 528,96 Q550,90 572,96 Q594,102 616,96 Q638,90 660,96 Q682,102 704,96 Q726,90 748,96 Q770,102 792,96"
+              fill="none" stroke="#6a9cb4" stroke-width=".8" opacity=".35"/>
+      </g>
+      <g class="wg2" opacity=".3">
+        <path d="M0,60 Q22,54 44,60 Q66,66 88,60 Q110,54 132,60 Q154,66 176,60 Q198,54 220,60 Q242,66 264,60 Q286,54 308,60 Q330,66 352,60 Q374,54 396,60 Q418,66 440,60 Q462,54 484,60 Q506,66 528,60 Q550,54 572,60 Q594,66 616,60 Q638,54 660,60 Q682,66 704,60 Q726,54 748,60 Q770,66 792,60"
+              fill="none" stroke="#8ab8cc" stroke-width="1"/>
+      </g>
+      <text x="350" y="20" text-anchor="middle" font-family="Cinzel,serif" font-size="8"
+            fill="#5a8aa8" letter-spacing="4" opacity=".6">ADAPTAÇÃO  ·  PERSEVERANÇA  ·  CURA</text>`,
+
+    earth: `
+      <style>
+        @keyframes rockFloat {
+          0%,100% { transform: translateY(0) rotate(0deg) }
+          50%      { transform: translateY(-5px) rotate(1deg) }
+        }
+        .r1 { animation: rockFloat 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .r2 { animation: rockFloat 6s ease-in-out infinite 1s; transform-box: fill-box; transform-origin: center; }
+        .r3 { animation: rockFloat 7s ease-in-out infinite 2s; transform-box: fill-box; transform-origin: center; }
+      </style>
+      <rect width="700" height="120" fill="#ede4cc"/>
+      <line x1="0" y1="108" x2="700" y2="108" stroke="${ink2}" stroke-width=".5" opacity=".3"/>
+      <g class="r1">
+        <polygon points="180,72 196,50 212,72" fill="#b8a060" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="183,72 196,57 209,72" fill="#e8dcc0" opacity=".7"/>
+      </g>
+      <g class="r2">
+        <polygon points="330,65 350,38 370,65" fill="#a89050" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="334,65 350,46 366,65" fill="#e8dcc0" opacity=".7"/>
+      </g>
+      <g class="r3">
+        <polygon points="490,70 508,46 526,70" fill="#b8a060" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="493,70 508,53 523,70" fill="#e8dcc0" opacity=".7"/>
+      </g>
+      <line x1="40"  y1="108" x2="660" y2="108" stroke="${ink3}" stroke-width=".4" opacity=".2"/>
+      <text x="350" y="20" text-anchor="middle" font-family="Cinzel,serif" font-size="8"
+            fill="${ink3}" letter-spacing="4" opacity=".6">RESILIÊNCIA  ·  FORÇA  ·  PERSISTÊNCIA</text>`,
+
+    fire: `
+      <style>
+        @keyframes flicker {
+          0%,100% { opacity:.7; transform: scaleY(1)   scaleX(1)   translateY(0) }
+          33%      { opacity:.9; transform: scaleY(1.1) scaleX(.95) translateY(-2px) }
+          66%      { opacity:.6; transform: scaleY(.95) scaleX(1.05) translateY(1px) }
+        }
+        .fl { animation: flicker 2s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+        .fl2{ animation: flicker 2.5s ease-in-out infinite .4s; transform-box: fill-box; transform-origin: bottom center; }
+        .fl3{ animation: flicker 1.8s ease-in-out infinite .8s; transform-box: fill-box; transform-origin: bottom center; }
+      </style>
+      <rect width="700" height="120" fill="#f0e4d4"/>
+      <line x1="0" y1="108" x2="700" y2="108" stroke="${ink2}" stroke-width=".5" opacity=".3"/>
+      <g class="fl">
+        <polygon points="160,108 174,78 188,108" fill="#c87848" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="163,108 174,86 185,108" fill="#e0a070" opacity=".6"/>
+      </g>
+      <g class="fl2">
+        <polygon points="336,108 350,72 364,108" fill="#b86838" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="340,108 350,82 360,108" fill="#e0a070" opacity=".6"/>
+      </g>
+      <g class="fl3">
+        <polygon points="514,108 528,76 542,108" fill="#c87848" stroke="${ink2}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="517,108 528,84 539,108" fill="#e0a070" opacity=".6"/>
+      </g>
+      <text x="350" y="20" text-anchor="middle" font-family="Cinzel,serif" font-size="8"
+            fill="#9a4828" letter-spacing="4" opacity=".6">PAIXÃO  ·  PODER  ·  DETERMINAÇÃO</text>`,
+
+    air: `
+      <style>
+        @keyframes drift {
+          0%   { transform: translateX(0) translateY(0) }
+          25%  { transform: translateX(8px) translateY(-4px) }
+          50%  { transform: translateX(14px) translateY(0) }
+          75%  { transform: translateX(8px) translateY(3px) }
+          100% { transform: translateX(0) translateY(0) }
+        }
+        .c1 { animation: drift 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        .c2 { animation: drift 11s ease-in-out infinite 2s; transform-box: fill-box; transform-origin: center; }
+        .c3 { animation: drift 9s ease-in-out infinite 4s; transform-box: fill-box; transform-origin: center; }
+      </style>
+      <rect width="700" height="120" fill="#eee8d8"/>
+      <line x1="0" y1="108" x2="700" y2="108" stroke="${ink2}" stroke-width=".5" opacity=".25"/>
+      <g class="c1" opacity=".55">
+        <ellipse cx="130" cy="55" rx="42" ry="14" fill="#e4dcc8" stroke="${ink3}" stroke-width=".8"/>
+        <ellipse cx="155" cy="51" rx="28" ry="10" fill="#ece4d0" stroke="${ink3}" stroke-width=".6"/>
+      </g>
+      <g class="c2" opacity=".45">
+        <ellipse cx="370" cy="48" rx="50" ry="15" fill="#e4dcc8" stroke="${ink3}" stroke-width=".8"/>
+        <ellipse cx="400" cy="44" rx="32" ry="11" fill="#ece4d0" stroke="${ink3}" stroke-width=".6"/>
+      </g>
+      <g class="c3" opacity=".5">
+        <ellipse cx="580" cy="60" rx="38" ry="13" fill="#e4dcc8" stroke="${ink3}" stroke-width=".8"/>
+        <ellipse cx="600" cy="56" rx="24" ry="9" fill="#ece4d0" stroke="${ink3}" stroke-width=".6"/>
+      </g>
+      <text x="350" y="20" text-anchor="middle" font-family="Cinzel,serif" font-size="8"
+            fill="${ink3}" letter-spacing="4" opacity=".6">LIBERDADE  ·  PAZ  ·  ESPIRITUALIDADE</text>`
+  };
+  return svgs[nation] || svgs.air;
+}
+
+const cursorEl=document.getElementById('cursor'),cursorDot=document.getElementById('cursorDot');
+let mx=0,my=0,dx=0,dy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursorEl.style.left=mx+'px';cursorEl.style.top=my+'px'});
+(function animDot(){dx+=(mx-dx)*.15;dy+=(my-dy)*.15;cursorDot.style.left=dx+'px';cursorDot.style.top=dy+'px';requestAnimationFrame(animDot)})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('button,a,.nation-card,.nation-region,.element-orb,.character-card'))cursorEl.classList.add('hovered')});
+document.addEventListener('mouseout',e=>{if(e.target.closest('button,a,.nation-card,.nation-region,.element-orb,.character-card'))cursorEl.classList.remove('hovered')});
+
+for(let i=0,sf=document.getElementById('starfield');i<120;i++){
+  const s=document.createElement('div');s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()>.85?3:2}px;height:${Math.random()>.85?3:2}px;opacity:${.05+Math.random()*.2};border-radius:50%`;
+  sf.appendChild(s);
+}
+
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hidden'),1800));
+
+
+const nationPalettes = {
+  water:{bg:'#0a2030',accent:'#4ecdc4',skin:'#e8c49a',hair:'#5c3d2e',cloth1:'#1a5c8a',cloth2:'#4ecdc4'},
+  earth:{bg:'#0a1a05',accent:'#8bc34a',skin:'#c8a878',hair:'#2c1a08',cloth1:'#4a7c2e',cloth2:'#8bc34a'},
+  fire:{bg:'#200808',accent:'#e87030',skin:'#d4a880',hair:'#1a0808',cloth1:'#8a1a08',cloth2:'#e87030'},
+  air:{bg:'#181008',accent:'#d4c090',skin:'#e0c090',hair:'#1a1008',cloth1:'#a08030',cloth2:'#d4c090'}
+};
+
+const characters = {
+  aang:{nation:'air',name:'Aang',title:'O Avatar',badge:'Avatar',quote:'Não tenho de destruir o Firelord Ozai. Tenho de salvar o mundo.',bio:'Aang é o último Airbender e o Avatar — o mestre de todos os quatro elementos. Nasceu nos Nómadas do Ar e, com apenas 12 anos, foi informado que era o Avatar antes do esperado. Assustado com o peso dessa responsabilidade, fugiu de casa e ficou congelado num iceberg durante cem anos.',personality:'Alegre, curioso e profundamente compassivo. Aang tem um humor infantil que mascara uma enorme maturidade espiritual. Nunca abandona os seus princípios — incluindo o de não tirar vidas — mesmo quando o mundo espera que o faça.',arc:'Aang começa como um rapaz que foge da responsabilidade e termina como o Avatar que salvou o mundo sem trair a sua essência. O seu arco central é aprender a equilibrar dever e valores pessoais.',stats:[['Elemento','Ar (todos)'],['Idade','12 (112)'],['Origem','Templo do Ar do Sul'],['Estado','Avatar']],abilities:['Airbending de mestre — o mais avançado da sua geração','Domínio dos 4 elementos após treino intensivo','Estado Avatar — poder dos Avatares anteriores','Air Scooter — técnica única inventada por Aang','Energybending — aprendido com o Leão-Tartaruga']},
+  katara:{nation:'water',name:'Katara',title:'Mestre Waterbender',badge:'Cura',quote:'Nunca perco a esperança. A esperança é o que me mantém a avançar.',bio:'Katara é a última mestre waterbender do Polo Sul quando a série começa. Filha de uma aldeia devastada pela guerra, cresceu carregando a responsabilidade da sua tribo. Ao encontrar Aang, torna-se a sua professora de waterbending e uma das principais forças da equipa.',personality:'Determinada, maternal e apaixonada. Katara tem uma força emocional imensa — é a âncora moral do grupo. Pode ser teimosa e perfeccionista, mas a sua empatia é a sua maior força.',arc:'De jovem que cuida sozinha da sua aldeia para mestre waterbender e líder. Aprende a equilibrar a sua natureza protetora com a necessidade de lutar.',stats:[['Elemento','Água'],['Idade','14'],['Origem','Tribo da Água do Sul'],['Habilidade','Cura + Combate']],abilities:['Waterbending de nível mestre','Healing — cura ferimentos com água','Bloodbending (lua cheia) — aprendido involuntariamente','Plantbending — controlo de plantas com água','Octopus Form e Water Whip']},
+  sokka:{nation:'water',name:'Sokka',title:'O Estratega',badge:'Guerreiro',quote:'Eu sou um guerreiro. Mas também sou um filho.',bio:'Sokka é o irmão mais velho de Katara, o estratega e o humorista do grupo. Não é bender, mas compensa com inteligência, criatividade e determinação. Treinou com os Guerreiros Kyoshi e com o Mestre das Espadas.',personality:'Sarcástico, criativo e surpreendentemente inteligente. Sokka usa humor como mecanismo de defesa mas é um líder nato. A sua evolução de jovem impulsivo para estratega respeitado é constante.',arc:'Aprende que o valor não vem de ser bender, mas da mente e do coração. Aceita os seus limites e transforma-os em forças.',stats:[['Elemento','Nenhum'],['Idade','15'],['Origem','Tribo da Água do Sul'],['Habilidade','Estratégia + Espada']],abilities:['Mestre da espada — treinado por Piandao','Boomerang — arma de estimação','Pensamento estratégico e tático','Construção e invenção de engenhoca','Liderança de grupo em missões']},
+  toph:{nation:'earth',name:'Toph Beifong',title:'A Maior Earthbender do Mundo',badge:'Mestre',quote:'Eu inventei o metalbending. Não me digas o que não consigo fazer.',bio:'Toph é cega desde o nascimento mas compensa com o seismic sense — sente tudo através das vibrações do chão. Filha da família Beifong, uma das mais ricas do Reino da Terra, fugiu de uma vida protegida para se tornar a maior earthbender do mundo.',personality:'Brutal, confiante e completamente sem paciência para fraqueza — especialmente de si própria. Toph esconde vulnerabilidade real atrás de uma armadura de arrogância.',arc:'Aprende que pedir ajuda não é fraqueza. A sua relação com a família e com o grupo desafia a sua armadura emocional.',stats:[['Elemento','Terra'],['Idade','12'],['Origem','Gaoling, Reino da Terra'],['Habilidade','Metalbending']],abilities:['Earthbending de nível grandmaster','Seismic Sense — percebe tudo pelo solo','Metalbending — técnica que ela própria inventou','Earth Armor — armadura de pedra','Sandbending adaptado']},
+  zuko:{nation:'fire',name:'Zuko',title:'Príncipe Desterrado',badge:'Príncipe',quote:'Passei anos à procura de algo que o meu pai queria que eu encontrasse. Era uma mentira.',bio:'Zuko é o príncipe desterrado da Nação do Fogo, obcecado em capturar o Avatar para recuperar a sua honra. A sua cicatriz no rosto foi causada pelo próprio pai num Agni Kai quando tinha 13 anos. A sua jornada de vilão para aliado é o arco mais complexo da série.',personality:'Intenso, honrado e em constante conflito interno. Zuko tem uma rigidez moral profunda que luta contra os ensinamentos do seu pai. A sua raiva esconde vergonha, e a sua vergonha esconde bondade.',arc:'De vilão obcecado com honra para herói que define honra pelos seus próprios termos. O arco de Zuko é sobre escolher quem ser — não o que os outros esperam.',stats:[['Elemento','Fogo'],['Idade','16'],['Origem','Capital da Nação do Fogo'],['Estado','Príncipe desterrado']],abilities:['Firebending avançado — estilo agressivo do dragão','Dual swords — espadas duplas telescópicas','Lightning redirection — aprendida com Iroh','Blue fire resistance (versus Azula)','Parkour e stealth em missões de infiltração']},
+  iroh:{nation:'fire',name:'Iroh',title:'O Dragão do Ocidente',badge:'General',quote:'Por vezes, a vida é como este escuro túnel. Não consegues sempre escolher a que luz vais em direção.',bio:'Iroh é o tio de Zuko, antigo general e príncipe herdeiro da Nação do Fogo. Após a morte do filho no cerco de Ba Sing Se, abandonou a guerra e tornou-se o guia moral do sobrinho. É o mestre de chá mais exigente do mundo.',personality:'Sábio, caloroso e aparentemente distraído — mas a mente mais aguçada da série. Iroh usa humor e gentileza para transmitir verdades profundas. A sua paz foi duramente conquistada.',arc:'Passou de conquistador imperial para guardião da sabedoria. O seu arco é sobre redenção pessoal e encontrar paz após perda devastadora.',stats:[['Elemento','Fogo (lightning)'],['Idade','~60'],['Origem','Capital da Nação do Fogo'],['Título','Dragão do Ocidente']],abilities:['Firebending de grandmaster — estilo original do dragão','Lightning generation and redirection','Criador da técnica de redireção de relâmpagos','Conhecimento de todas as nações e estilos','Mestria de chá — competência separada e sagrada']},
+  azula:{nation:'fire',name:'Azula',title:'Princesa da Nação do Fogo',badge:'Princesa',quote:'Perfeição e lealdade. É tudo o que exijo.',bio:'Azula é a princesa da Nação do Fogo, irmã de Zuko e a principal antagonista das temporadas 2 e 3. É um prodígio do firebending desde a infância, capaz de gerar fogo azul e relâmpagos. A sua inteligência estratégica é apenas superada pela sua instabilidade emocional crescente.',personality:'Fria, calculista e perfeccionista. Azula controla através do medo e raramente demonstra emoção. Por baixo da armadura existe uma jovem que nunca soube o que é amor incondicional.',arc:'De antagonista implacável para personagem trágica. A queda de Azula é gradual — cada vitória esconde mais instabilidade, culminando num colapso total na série final.',stats:[['Elemento','Fogo (azul)'],['Idade','14'],['Origem','Capital da Nação do Fogo'],['Habilidade','Blue fire + Lightning']],abilities:['Fogo azul — única firebender conhecida com esta capacidade','Lightning generation — domínio total','Acrobacia e combate corpo-a-corpo','Manipulação psicológica e estratégia','Liderança militar excepcional']},
+  tenzin:{nation:'air',name:'Tenzin',title:'Mestre Airbender',badge:'Mestre',quote:'O legado do airbending vive em cada respiração que damos.',bio:'Tenzin é o filho mais novo de Aang e o único entre os seus três filhos a nascer airbender. Tornou-se o guardião das tradições dos Nómadas do Ar, transmitindo-as à geração seguinte mesmo sendo o único mestre vivo durante décadas.',personality:'Solene, devotado e ligeiramente rígido. Tenzin sente o peso de ser o único guardião de uma cultura quase extinta. Aprende ao longo da série a equilibrar esse peso com leveza.',arc:'Aprende que guardar o legado airbender não significa imobilizar o seu próprio crescimento.',stats:[['Elemento','Ar'],['Idade','51'],['Origem','República City'],['Papel','Conselheiro + Mestre']],abilities:['Airbending grandmaster — um dos mais poderosos','Air Spout e Air Barrier avançados','Meditação e viagem ao mundo espiritual','Liderança dos Templos do Ar reconstruídos','Pai de três airbenders']},
+  suki:{nation:'earth',name:'Suki',title:'Líder dos Guerreiros Kyoshi',badge:'Guerreira',quote:'Sou um guerreiro. Mas também sou uma rapariga.',bio:'Suki é a líder dos Guerreiros Kyoshi da Ilha Kyoshi. Não é bender mas é uma das guerreiras mais letais da série, treinada desde criança nas artes marciais e na filosofia de Avatar Kyoshi.',personality:'Confiante, direta e completamente segura da sua identidade. Leal até ao fim, com sentido de humor seco.',arc:'Passa de personagem secundária para membro essencial. A relação com Sokka evolui de rivalidade para amor profundo.',stats:[["Elemento","Nenhum"],["Idade","15"],["Origem","Ilha Kyoshi"],["Papel","Guerreira + Líder"]],abilities:["Combate corpo-a-corpo — estilo Kyoshi","Manejo de leque de guerra","Liderança dos Guerreiros Kyoshi","Disfarce e infiltração","Pilotagem de Ostrich Horse"]},
+  yue:{nation:'water',name:'Yue',title:'Princesa da Tribo do Norte',badge:'Princesa',quote:'A Lua deu-me vida. Agora eu devolvo-lha.',bio:'Yue é a princesa da Tribo da Água do Norte. Quando nasceu quase sem vida, o Espírito da Lua tocou-a — o que explica o seu cabelo branco.',personality:'Meiga, introspetiva e profundamente responsável. Sente o conflito entre o que quer e o que deve.',arc:'O arco mais trágico. Yue sacrifica-se para restaurar o Espírito da Lua, tornando-se ela própria o Espírito.',stats:[["Elemento","Água (espiritual)"],["Idade","16"],["Origem","Tribo da Água do Norte"],["Estado","Espírito da Lua"]],abilities:["Ligação espiritual com o Espírito da Lua","Visão espiritual","Presença calmante","Fusão com o Espírito Tui","Aparições como lua nos momentos críticos"]},
+  pakku:{nation:'water',name:'Pakku',title:'Mestre Waterbender',badge:'Mestre',quote:'A água não tem ego. O waterbender não deve ter.',bio:'Pakku é o grande mestre waterbender da Tribo do Norte. Recusa inicialmente ensinar Katara por ser mulher — hipocrizia que confronta quando descobre que ela é neta da mulher que amou.',personality:'Rígido, orgulhoso e exigente ao extremo. Confunde tradição com sabedoria durante muito tempo.',arc:'De obstáculo para aliado. O reencontro com o passado desmancha décadas de amargura.',stats:[["Elemento","Água"],["Idade","~70"],["Origem","Tribo da Água do Norte"],["Papel","Mestre + Professor"]],abilities:["Waterbending grandmaster","Técnicas avançadas de gelo","Professor do Polo Norte","Armadura de água e projéteis de gelo","Resistência excecional"]},
+  bumi:{nation:'earth',name:'Rei Bumi',title:'Rei Louco de Omashu',badge:'Rei',quote:'A loucura é apenas genialidade vista de fora.',bio:'Bumi é o rei de Omashu e amigo de infância de Aang — cem anos mais velho quando se reencontram. Earthbender de poder absurdo escondido numa aparência de excêntrico.',personality:'Aparentemente lunático, profundamente sábio. Testa Aang de formas que parecem cruéis mas ensinam lições impossíveis de aprender de outro modo.',arc:'Espera pelo momento certo enquanto o mundo foge ou luta — e reconquista Omashu sozinho.',stats:[["Elemento","Terra"],["Idade","~112"],["Origem","Omashu"],["Título","Rei + Mestre"]],abilities:["Earthbending grandmaster","Metalbending avançado","Estratégia militar excecional","Força física sobrenatural","Dobrar pedra com o nariz — literalmente"]},
+  jet:{nation:'earth',name:'Jet',title:'Combatentes da Liberdade',badge:'Rebelde',quote:'A Nação do Fogo destruiu a minha família.',bio:'Jet lidera jovens órfãos que combatem a ocupação da Nação do Fogo. O seu ódio é tão intenso que distorceu o seu sentido moral — está disposto a matar inocentes para derrotar o inimigo.',personality:'Carismático, intenso e moralmente comprometido. Seduz com determinação mas esconde fanatismo.',arc:'De antihérói para personagem trágica. Tenta redenção em Ba Sing Se mas é capturado e lavado o cérebro pela Dai Li.',stats:[["Elemento","Nenhum"],["Idade","15"],["Origem","Reino da Terra"],["Papel","Líder rebelde"]],abilities:["Duplos ganchos de combate","Tática de guerrilha em floresta","Agilidade e acrobacia","Liderança carismática","Determinação quase sobre-humana"]},
+  mai:{nation:'fire',name:'Mai',title:'Mestre dos Projéteis',badge:'Aliada',quote:'Detesto quase tudo. Mas não te detesto a ti.',bio:'Mai é a melhor amiga de Azula, especialista em projéteis — lança facas e agulhas com precisão cirúrgica. Cresceu numa família que valorizava aparências sobre sentimentos.',personality:'Entediada, sarcástica e aparentemente fria. Por baixo da apatia existe lealdade profunda e coragem silenciosa.',arc:'O momento em que desafia Azula para proteger Zuko é um dos mais poderosos da série.',stats:[["Elemento","Nenhum"],["Idade","15"],["Origem","Nação do Fogo"],["Habilidade","Projéteis de precisão"]],abilities:["Precisão absoluta com facas e agulhas","Armas escondidas por todo o corpo","Combate corpo-a-corpo calmo","Sangue frio sob pressão extrema","Coragem quando mais importa"]},
+  ty_lee:{nation:'fire',name:'Ty Lee',title:'A Acrobata',badge:'Acrobata',quote:'A tua aura está completamente cor-de-rosa!',bio:'Ty Lee é a acrobata do trio de Azula, ex-membro do Circo Estrelado. A sua capacidade de bloquear o chi dos benders é uma das técnicas mais únicas da série.',personality:'Radiante, entusiasta e genuinamente afável. Numa família de seis gémeas idênticas, precisava de ser única.',arc:'De aliada de Azula para Guerreira Kyoshi. A defesa de Mai é o primeiro ato genuinamente seu.',stats:[["Elemento","Nenhum"],["Idade","14"],["Origem","Nação do Fogo"],["Habilidade","Bloqueio de chi"]],abilities:["Chi blocking — paralisa benders","Acrobacia de nível circense","Combate corpo-a-corpo ágil","Leitura de auras","Charme que esconde ameaça real"]},
+  ozai:{nation:'fire',name:'Firelord Ozai',title:'Senhor do Fogo',badge:'Firelord',quote:'Tenho o poder de um deus. E usá-lo-ei.',bio:'Ozai é o Firelord e o principal antagonista. O firebender mais poderoso da geração. Sacrificou a relação com os filhos pelo poder — desfigurou Zuko e criou Azula como arma.',personality:'Frio, narcisista e convicto da sua superioridade. A crueldade é consciente e calculada.',arc:'Derrotado por Aang que, fiel aos seus valores, retira-lhe o poder de dobrar em vez de o matar.',stats:[["Elemento","Fogo"],["Idade","~45"],["Origem","Capital da Nação do Fogo"],["Título","Firelord"]],abilities:["Firebending grandmaster","Amplificado pelo Cometa de Sozin","Phoenix King — forma suprema","Intimidação psicológica absoluta","Estratégia imperial de longo prazo"]},
+  roku:{nation:'fire',name:'Avatar Roku',title:'Avatar Predecessor',badge:'Avatar',quote:'O meu erro foi a amizade. A tua escolha deve ser mais difícil.',bio:'Roku foi o Avatar predecessor de Aang. A sua amizade com Sozin é a origem de toda a guerra — falhou em parar o amigo por lealdade, e esse erro custou ao mundo cem anos.',personality:'Sábio, solene e carregado de culpa. O Avatar que Aang consulta nos momentos mais difíceis.',arc:'O passado que molda o presente. Ensina que laços de amizade não absolvem responsabilidade moral.',stats:[["Elemento","Fogo (todos)"],["Idade","Falecido"],["Origem","Nação do Fogo"],["Estado","Espírito Avatar"]],abilities:["Domínio dos 4 elementos grandmaster","Estado Avatar de poder extremo","Firebending estilo do dragão","Guia espiritual para Aang","Controlo de vulcões"]},
+  gyatso:{nation:'air',name:'Monge Gyatso',title:'Guardião de Aang',badge:'Monge',quote:'Aang, a responsabilidade não deve roubar a infância.',bio:'Gyatso criou Aang no Templo do Ar do Sul. Protegia-o dos outros monges que queriam acelerar o treino, acreditando que a infância era sagrada.',personality:'Gentil, paciente e profundamente sábio. Equilíbrio perfeito entre leveza e seriedade.',arc:'Aparece em flashbacks mas define Aang inteiramente. Aang foge por não querer perdê-lo — a ironia trágica é que a fuga não o salvou.',stats:[["Elemento","Ar"],["Idade","Falecido"],["Origem","Templo do Ar do Sul"],["Papel","Mentor + Guardião"]],abilities:["Airbending de mestre","Meditação e ligação espiritual","Sabedoria pedagógica","Pai-de-leite (competência essencial)","Lutou até ao fim no genocídio"]},
+  momo:{nation:'air',name:'Momo',title:'Lémure Voador',badge:'Mascote',quote:'...',bio:'Momo é o lémure voador encontrado nas ruínas do Templo do Ar do Sul. Curioso, guloso e surpreendentemente útil. O nome foi dado por Sokka inspirado na fruta que tentava roubar.',personality:'Curioso, travesso e afetivo. Inteligência que excede a de um animal comum — percebe contexto emocional e reage.',arc:'Presença constante que humaniza o grupo. O episódio em que fica separado é um dos mais emocionalmente impactantes.',stats:[["Espécie","Lémure Voador"],["Idade","Jovem adulto"],["Origem","Templo do Ar do Sul"],["Papel","Mascote"]],abilities:["Voo com asas membranas","Inteligência acima do esperado","Reconhecimento aéreo","Distração em combate","Ladrão de comida de elite"]},
+  appa:{nation:'air',name:'Appa',title:'Bisonte do Céu',badge:'Montada',quote:'...',bio:'Appa é o bisonte voador de Aang. Dado a ele quando era bebé — dois sobreviventes de um genocídio unidos por um vínculo profundo.',personality:'Leal, protetor e surpreendentemente expressivo. Demonstra preferências, medo e alegria. Um personagem completo apesar de não falar.',arc:'O rapto de Appa é um dos momentos mais pesados. A reunião com Aang mostra quão central ele é para o Avatar.',stats:[["Espécie","Sky Bison"],["Idade","~112 (congelado)"],["Origem","Nómadas do Ar"],["Papel","Transporte + Protetor"]],abilities:["Voo — velocidade surpreendente","Airbending com a cauda","Resistência e durabilidade extremas","Navegação instintiva de longa distância","Proteção feroz dos companheiros"]}
+};
+
+
+function defaultPortrait(nation, sz) {
+  const p = nationPalettes[nation] || nationPalettes.air;
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <ellipse cx="100" cy="100" rx="38" ry="44" fill="${p.skin}"/>
+    <rect x="62" y="138" width="76" height="90" rx="8" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="267" rx="60" ry="20" fill="${p.bg}" opacity=".5"/>
+  </svg>`;
+}
+
+function portrait_aang(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <!-- corpo: túnica laranja/amarela -->
+    <rect x="52" y="175" width="96" height="92" rx="8" fill="#d4780a"/>
+    <rect x="62" y="182" width="76" height="55" fill="#e89020" opacity=".5"/>
+    <!-- pescoço -->
+    <rect x="88" y="158" width="24" height="22" fill="${p.skin}"/>
+    <!-- cabeça careca -->
+    <ellipse cx="100" cy="128" rx="32" ry="35" fill="${p.skin}"/>
+    <!-- sombra lateral suave -->
+    <ellipse cx="118" cy="130" rx="12" ry="18" fill="#c8a070" opacity=".18"/>
+    <!-- sobrancelhas finas -->
+    <path d="M84 116 Q90 113 96 116" stroke="#5a3a18" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M104 116 Q110 113 116 116" stroke="#5a3a18" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- olhos grandes expressivos -->
+    <ellipse cx="90" cy="122" rx="6" ry="6.5" fill="#2a1a08"/>
+    <ellipse cx="110" cy="122" rx="6" ry="6.5" fill="#2a1a08"/>
+    <ellipse cx="90" cy="122" rx="3.5" ry="4" fill="#0a0808"/>
+    <ellipse cx="110" cy="122" rx="3.5" ry="4" fill="#0a0808"/>
+    <ellipse cx="91.5" cy="120" rx="1.5" ry="1.5" fill="#ffffff" opacity=".6"/>
+    <ellipse cx="111.5" cy="120" rx="1.5" ry="1.5" fill="#ffffff" opacity=".6"/>
+    <!-- nariz pequeno -->
+    <path d="M97 130 Q100 133 103 130" stroke="#a07050" stroke-width="1" fill="none"/>
+    <!-- sorriso -->
+    <path d="M93 137 Q100 143 107 137" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- FLECHA azul na testa — traço vertical central -->
+    <path d="M100 94 L100 115" stroke="#4ecdc4" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- ponta da flecha (para baixo, no centro da testa) -->
+    <path d="M95 108 L100 115 L105 108" stroke="#4ecdc4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- orelhas -->
+    <ellipse cx="68" cy="128" rx="6" ry="8" fill="${p.skin}"/>
+    <ellipse cx="132" cy="128" rx="6" ry="8" fill="${p.skin}"/>
+    <!-- flechas nos braços (visíveis acima da roupa) -->
+    <path d="M52 185 Q58 178 68 182" stroke="#4ecdc4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M148 185 Q142 178 132 182" stroke="#4ecdc4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>`;
+}
+
+function portrait_katara(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="55" y="158" width="90" height="109" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="116" rx="35" ry="41" fill="${p.skin}"/>
+    <path d="M65 95 Q100 70 135 95 L130 80 Q100 55 70 80 Z" fill="${p.hair}"/>
+    <path d="M68 110 Q60 130 65 155 Q75 165 80 158 L75 115 Z" fill="${p.hair}"/>
+    <path d="M132 110 Q140 130 135 155 Q125 165 120 158 L125 115 Z" fill="${p.hair}"/>
+    <ellipse cx="89" cy="112" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="111" cy="112" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="89" cy="112" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="111" cy="112" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 122 Q100 127 106 122" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="152" r="5" fill="${p.cloth2}" opacity=".8"/>
+  </svg>`;
+}
+
+function portrait_sokka(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="52" y="156" width="96" height="111" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="113" rx="37" ry="42" fill="${p.skin}"/>
+    <path d="M63 92 Q100 68 137 92 L133 76 Q100 50 67 76 Z" fill="${p.hair}"/>
+    <path d="M97 68 L100 45 L103 68 Q101 72 100 72 Q99 72 97 68 Z" fill="${p.hair}"/>
+    <ellipse cx="88" cy="110" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="112" cy="110" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="88" cy="110" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="112" cy="110" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M93 121 Q100 126 107 121" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="152" y1="140" x2="170" y2="200" stroke="${p.cloth2}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M148 136 Q155 130 162 138 L155 145 Z" fill="${p.cloth2}"/>
+  </svg>`;
+}
+
+function portrait_toph(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="55" y="158" width="90" height="109" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="116" rx="34" ry="40" fill="${p.skin}"/>
+    <path d="M66 98 Q100 72 134 98 L130 80 Q100 55 70 80 Z" fill="${p.hair}"/>
+    <path d="M66 98 Q58 120 62 148 L70 148 L68 100 Z" fill="${p.hair}"/>
+    <path d="M134 98 Q142 120 138 148 L130 148 L132 100 Z" fill="${p.hair}"/>
+    <ellipse cx="89" cy="114" rx="6" ry="6" fill="#e8e0d0" opacity=".9"/>
+    <ellipse cx="111" cy="114" rx="6" ry="6" fill="#e8e0d0" opacity=".9"/>
+    <ellipse cx="89" cy="114" rx="2" ry="2" fill="#c8c0b0"/>
+    <ellipse cx="111" cy="114" rx="2" ry="2" fill="#c8c0b0"/>
+    <path d="M94 124 Q100 128 106 124" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function portrait_zuko(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="54" y="157" width="92" height="110" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="115" rx="36" ry="42" fill="${p.skin}"/>
+    <path d="M64 93 Q100 68 136 93 L132 77 Q100 52 68 77 Z" fill="${p.hair}"/>
+    <path d="M64 93 Q58 115 62 145 L72 145 L68 95 Z" fill="${p.hair}"/>
+    <path d="M136 93 Q142 115 138 145 L128 145 L132 95 Z" fill="${p.hair}"/>
+    <ellipse cx="113" cy="110" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="113" cy="110" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M80 98 Q83 105 80 118 Q84 128 87 125 Q90 115 86 102 Q84 96 80 98 Z" fill="#c87040" opacity=".85"/>
+    <ellipse cx="84" cy="110" rx="3" ry="7" fill="#c87040" opacity=".6"/>
+    <path d="M95 122 Q100 127 106 122" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function portrait_iroh(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="48" y="152" width="104" height="115" rx="8" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="112" rx="42" ry="45" fill="${p.skin}"/>
+    <path d="M88 130 Q100 136 112 130 Q108 150 100 152 Q92 150 88 130 Z" fill="#c8a880" opacity=".6"/>
+    <ellipse cx="87" cy="109" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="113" cy="109" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="87" cy="109" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <ellipse cx="113" cy="109" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <path d="M92 122 Q100 128 108 122" stroke="#7a5a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M80 122 Q84 132 88 130" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+    <path d="M120 122 Q116 132 112 130" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+  </svg>`;
+}
+
+function portrait_azula(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="54" y="157" width="92" height="110" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="114" rx="35" ry="41" fill="${p.skin}"/>
+    <path d="M65 94 Q100 70 135 94 L131 78 Q100 53 69 78 Z" fill="${p.hair}"/>
+    <path d="M65 94 Q59 114 63 144 L73 144 L69 96 Z" fill="${p.hair}"/>
+    <path d="M135 94 Q141 114 137 144 L127 144 L131 96 Z" fill="${p.hair}"/>
+    <ellipse cx="88" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="112" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="88" cy="111" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="112" cy="111" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 121 Q100 125 106 121" stroke="#5a3a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M83 106 Q88 102 93 106" stroke="${p.hair}" stroke-width="1.5" fill="none"/>
+    <path d="M107 106 Q112 102 117 106" stroke="${p.hair}" stroke-width="1.5" fill="none"/>
+  </svg>`;
+}
+
+function portrait_tenzin(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="50" y="154" width="100" height="113" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="112" rx="38" ry="43" fill="${p.skin}"/>
+    <path d="M95 132 Q100 150 105 132 Q108 140 115 145 Q112 155 100 157 Q88 155 85 145 Q92 140 95 132 Z" fill="#c8a880" opacity=".5"/>
+    <ellipse cx="88" cy="109" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="112" cy="109" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="88" cy="109" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="112" cy="109" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 120 Q100 125 106 120" stroke="#7a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="83" rx="3" ry="3" fill="${p.cloth2}" opacity=".8"/>
+    <line x1="100" y1="86" x2="100" y2="148" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+    <line x1="100" y1="115" x2="84" y2="132" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+    <line x1="100" y1="115" x2="116" y2="132" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+  </svg>`;
+}
+
+function portrait_suki(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="55" y="158" width="90" height="109" rx="6" fill="#c84060"/>
+    <rect x="65" y="165" width="70" height="55" fill="#e05070" opacity=".4"/>
+    <ellipse cx="100" cy="116" rx="34" ry="40" fill="${p.skin}"/>
+    <path d="M66 96 Q100 72 134 96 L130 80 Q100 55 70 80 Z" fill="${p.hair}"/>
+    <path d="M66 96 Q60 116 64 144 L74 144 L70 98 Z" fill="${p.hair}"/>
+    <path d="M134 96 Q140 116 136 144 L126 144 L130 98 Z" fill="${p.hair}"/>
+    <ellipse cx="89" cy="113" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="111" cy="113" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="89" cy="113" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="111" cy="113" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 123 Q100 128 106 123" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="148" y1="160" x2="165" y2="195" stroke="#c0a060" stroke-width="3" stroke-linecap="round"/>
+    <path d="M143 155 Q152 148 160 158 L153 166 Z" fill="#c0a060" opacity=".8"/>
+  </svg>`;
+}
+
+function portrait_yue(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="56" y="158" width="88" height="109" rx="6" fill="#2a5080"/>
+    <rect x="66" y="165" width="68" height="55" fill="#3a6090" opacity=".4"/>
+    <ellipse cx="100" cy="115" rx="35" ry="41" fill="${p.skin}"/>
+    <path d="M65 95 Q100 65 135 95 L131 75 Q100 48 69 75 Z" fill="#f0f0f0"/>
+    <path d="M65 95 Q58 118 63 148 L74 148 L69 97 Z" fill="#f0f0f0"/>
+    <path d="M135 95 Q142 118 137 148 L126 148 L131 97 Z" fill="#f0f0f0"/>
+    <ellipse cx="88" cy="112" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="112" cy="112" rx="5" ry="5.5" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="88" cy="112" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="112" cy="112" rx="2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 122 Q100 127 106 122" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="68" r="7" fill="#e8e0c0" opacity=".7"/>
+  </svg>`;
+}
+
+function portrait_pakku(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="48" y="152" width="104" height="115" rx="8" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="110" rx="40" ry="44" fill="${p.skin}"/>
+    <path d="M60 90 Q100 65 140 90 L136 74 Q100 48 64 74 Z" fill="#e8e8e8"/>
+    <path d="M60 90 Q52 115 58 148 L72 148 L66 92 Z" fill="#e8e8e8"/>
+    <path d="M140 90 Q148 115 142 148 L128 148 L134 92 Z" fill="#e8e8e8"/>
+    <path d="M85 128 Q100 136 115 128 Q111 148 100 150 Q89 148 85 128 Z" fill="#c8a080" opacity=".5"/>
+    <ellipse cx="87" cy="107" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="113" cy="107" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="87" cy="107" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <ellipse cx="113" cy="107" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <path d="M91 120 Q100 126 109 120" stroke="#7a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M82 120 Q86 130 90 128" stroke="#8a6a4a" stroke-width="1.8" fill="none"/>
+    <path d="M118 120 Q114 130 110 128" stroke="#8a6a4a" stroke-width="1.8" fill="none"/>
+    <path d="M84 98 Q88 93 93 97" stroke="#8a6a4a" stroke-width="1.5" fill="none"/>
+    <path d="M107 97 Q112 93 116 98" stroke="#8a6a4a" stroke-width="1.5" fill="none"/>
+  </svg>`;
+}
+
+function portrait_bumi(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="46" y="150" width="108" height="117" rx="8" fill="#8a6828"/>
+    <ellipse cx="100" cy="108" rx="44" ry="48" fill="${p.skin}"/>
+    <path d="M84 130 Q100 140 116 130 Q113 152 100 154 Q87 152 84 130 Z" fill="#c8a070" opacity=".5"/>
+    <ellipse cx="86" cy="105" rx="7" ry="6" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="114" cy="105" rx="7" ry="6" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="86" cy="105" rx="3" ry="3" fill="#0a0808"/>
+    <ellipse cx="114" cy="105" rx="3" ry="3" fill="#0a0808"/>
+    <path d="M90 120 Q100 130 110 120" stroke="#7a5a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M78 118 Q82 130 87 126" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+    <path d="M122 118 Q118 130 113 126" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+    <path d="M80 95 Q85 88 92 94" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+    <path d="M108 94 Q115 88 120 95" stroke="#8a6a4a" stroke-width="2" fill="none"/>
+    <circle cx="100" cy="72" r="18" fill="#8a6828" stroke="#5a3808" stroke-width="1.5"/>
+    <circle cx="100" cy="72" r="10" fill="#a07830" opacity=".7"/>
+  </svg>`;
+}
+
+function portrait_jet(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="53" y="156" width="94" height="111" rx="6" fill="#4a3818"/>
+    <ellipse cx="100" cy="114" rx="36" ry="41" fill="${p.skin}"/>
+    <path d="M64 94 Q100 70 136 94 L132 78 Q100 53 68 78 Z" fill="${p.hair}"/>
+    <path d="M64 94 Q58 114 62 142 L72 142 L68 96 Z" fill="${p.hair}"/>
+    <path d="M136 94 Q142 114 138 142 L128 142 L132 96 Z" fill="${p.hair}"/>
+    <ellipse cx="89" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="111" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="89" cy="111" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="111" cy="111" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 121 Q100 126 106 121" stroke="#8a5a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="90" y1="128" x2="88" y2="134" stroke="#8a5a3a" stroke-width="1.2"/>
+    <line x1="148" y1="155" x2="138" y2="200" stroke="#6a4818" stroke-width="4" stroke-linecap="round"/>
+    <line x1="155" y1="162" x2="145" y2="207" stroke="#6a4818" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="148" cy="152" r="4" fill="#8a6030"/>
+    <circle cx="155" cy="159" r="4" fill="#8a6030"/>
+  </svg>`;
+}
+
+function portrait_mai(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="54" y="157" width="92" height="110" rx="6" fill="#3a1808"/>
+    <rect x="64" y="164" width="72" height="56" fill="#4a2010" opacity=".4"/>
+    <ellipse cx="100" cy="114" rx="35" ry="41" fill="${p.skin}"/>
+    <path d="M65 94 Q100 70 135 94 L131 78 Q100 53 69 78 Z" fill="${p.hair}"/>
+    <path d="M65 94 Q59 114 63 142 L72 142 L68 96 Z" fill="${p.hair}"/>
+    <path d="M135 94 Q141 114 137 142 L128 142 L132 96 Z" fill="${p.hair}"/>
+    <ellipse cx="89" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="111" cy="111" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="89" cy="111" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="111" cy="111" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M94 120 Q100 123 106 120" stroke="#6a3a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="40" y1="185" x2="65" y2="175" stroke="#c0a050" stroke-width="2" stroke-linecap="round"/>
+    <line x1="38" y1="195" x2="63" y2="190" stroke="#c0a050" stroke-width="2" stroke-linecap="round"/>
+    <line x1="42" y1="205" x2="65" y2="203" stroke="#c0a050" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function portrait_ty_lee(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="55" y="158" width="90" height="109" rx="6" fill="#e07080"/>
+    <rect x="65" y="166" width="70" height="55" fill="#f090a0" opacity=".4"/>
+    <ellipse cx="100" cy="115" rx="34" ry="40" fill="${p.skin}"/>
+    <path d="M66 97 Q100 74 134 97 L130 80 Q100 55 70 80 Z" fill="${p.hair}"/>
+    <path d="M66 97 L64 125 Q65 148 73 148 L72 99 Z" fill="${p.hair}"/>
+    <path d="M134 97 L136 125 Q135 148 127 148 L128 99 Z" fill="${p.hair}"/>
+    <path d="M99 68 Q100 42 101 68" stroke="${p.hair}" stroke-width="3" fill="none"/>
+    <ellipse cx="89" cy="113" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="111" cy="113" rx="5.5" ry="6" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="89" cy="113" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <ellipse cx="111" cy="113" rx="2.2" ry="2.5" fill="#0a0a0a"/>
+    <path d="M93 124 Q100 130 107 124" stroke="#8a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M84 108 Q89 103 94 107" stroke="${p.hair}" stroke-width="1.5" fill="none"/>
+    <path d="M106 107 Q111 103 116 108" stroke="${p.hair}" stroke-width="1.5" fill="none"/>
+  </svg>`;
+}
+
+function portrait_ozai(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="50" y="155" width="100" height="112" rx="6" fill="#6a1008"/>
+    <rect x="60" y="162" width="80" height="58" fill="#8a1810" opacity=".4"/>
+    <ellipse cx="100" cy="113" rx="38" ry="43" fill="${p.skin}"/>
+    <path d="M62 92 Q100 66 138 92 L134 76 Q100 50 66 76 Z" fill="${p.hair}"/>
+    <path d="M62 92 Q55 115 60 145 L72 145 L66 94 Z" fill="${p.hair}"/>
+    <path d="M138 92 Q145 115 140 145 L128 145 L134 94 Z" fill="${p.hair}"/>
+    <ellipse cx="87" cy="110" rx="6" ry="6.5" fill="#1a0a04" opacity=".95"/>
+    <ellipse cx="113" cy="110" rx="6" ry="6.5" fill="#1a0a04" opacity=".95"/>
+    <ellipse cx="87" cy="110" rx="2.5" ry="3" fill="#000005"/>
+    <ellipse cx="113" cy="110" rx="2.5" ry="3" fill="#000005"/>
+    <path d="M82 103 L90 107" stroke="${p.hair}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M110 107 L118 103" stroke="${p.hair}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M94 120 Q100 124 106 120" stroke="#5a3020" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M85 128 Q100 135 115 128 Q112 148 100 150 Q88 148 85 128 Z" fill="#c0906a" opacity=".4"/>
+  </svg>`;
+}
+
+function portrait_roku(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="48" y="152" width="104" height="115" rx="8" fill="#7a2808"/>
+    <ellipse cx="100" cy="110" rx="40" ry="44" fill="${p.skin}"/>
+    <path d="M60 88 Q100 62 140 88 L136 70 Q100 44 64 70 Z" fill="#e8e8e0"/>
+    <path d="M60 88 Q52 113 58 146 L72 146 L64 90 Z" fill="#e8e8e0"/>
+    <path d="M140 88 Q148 113 142 146 L128 146 L136 90 Z" fill="#e8e8e0"/>
+    <path d="M84 128 Q100 137 116 128 Q112 150 100 152 Q88 150 84 128 Z" fill="#c08060" opacity=".5"/>
+    <ellipse cx="86" cy="107" rx="6.5" ry="6" fill="#3a2010" opacity=".9"/>
+    <ellipse cx="114" cy="107" rx="6.5" ry="6" fill="#3a2010" opacity=".9"/>
+    <ellipse cx="86" cy="107" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <ellipse cx="114" cy="107" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <path d="M90 120 Q100 126 110 120" stroke="#7a5030" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M80 118 Q84 130 89 127" stroke="#8a6040" stroke-width="2" fill="none"/>
+    <path d="M120 118 Q116 130 111 127" stroke="#8a6040" stroke-width="2" fill="none"/>
+    <ellipse cx="100" cy="75" rx="24" ry="12" fill="#e87030" opacity=".15"/>
+  </svg>`;
+}
+
+function portrait_gyatso(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <rect x="50" y="154" width="100" height="113" rx="6" fill="${p.cloth1}"/>
+    <ellipse cx="100" cy="112" rx="39" ry="44" fill="${p.skin}"/>
+    <path d="M86 132 Q100 140 114 132 Q110 152 100 154 Q90 152 86 132 Z" fill="#c8a070" opacity=".5"/>
+    <ellipse cx="87" cy="109" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="113" cy="109" rx="6" ry="5.5" fill="#3a2a18" opacity=".9"/>
+    <ellipse cx="87" cy="109" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <ellipse cx="113" cy="109" rx="2.5" ry="2.5" fill="#0a0808"/>
+    <path d="M92 122 Q100 128 108 122" stroke="#7a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M82 120 Q86 130 90 128" stroke="#8a6a4a" stroke-width="1.8" fill="none"/>
+    <path d="M118 120 Q114 130 110 128" stroke="#8a6a4a" stroke-width="1.8" fill="none"/>
+    <ellipse cx="100" cy="82" rx="3" ry="3" fill="${p.cloth2}" opacity=".8"/>
+    <line x1="100" y1="85" x2="100" y2="148" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+    <line x1="100" y1="116" x2="85" y2="130" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+    <line x1="100" y1="116" x2="115" y2="130" stroke="${p.cloth2}" stroke-width="1.5" opacity=".6"/>
+  </svg>`;
+}
+
+function portrait_momo(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <ellipse cx="100" cy="170" rx="40" ry="55" fill="#d4c090"/>
+    <ellipse cx="100" cy="115" rx="38" ry="40" fill="#e8d4a0"/>
+    <ellipse cx="70" cy="88" rx="22" ry="30" fill="#e8d4a0"/>
+    <ellipse cx="130" cy="88" rx="22" ry="30" fill="#e8d4a0"/>
+    <ellipse cx="70" cy="82" rx="14" ry="20" fill="#f0a080" opacity=".5"/>
+    <ellipse cx="130" cy="82" rx="14" ry="20" fill="#f0a080" opacity=".5"/>
+    <ellipse cx="88" cy="112" rx="8" ry="8" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="112" cy="112" rx="8" ry="8" fill="#2a1a08" opacity=".9"/>
+    <ellipse cx="88" cy="112" rx="4" ry="4" fill="#0a0a0a"/>
+    <ellipse cx="112" cy="112" rx="4" ry="4" fill="#0a0a0a"/>
+    <ellipse cx="90" cy="110" rx="1.5" ry="1.5" fill="#ffffff" opacity=".6"/>
+    <ellipse cx="114" cy="110" rx="1.5" ry="1.5" fill="#ffffff" opacity=".6"/>
+    <ellipse cx="100" cy="128" rx="10" ry="8" fill="#d4a070"/>
+    <ellipse cx="100" cy="130" rx="6" ry="5" fill="#c09060" opacity=".7"/>
+    <path d="M80 122 Q75 118 72 122" stroke="#8a6a3a" stroke-width="1" fill="none"/>
+    <path d="M120 122 Q125 118 128 122" stroke="#8a6a3a" stroke-width="1" fill="none"/>
+    <path d="M60 155 Q30 140 25 175 Q30 190 55 175 Z" fill="#d4c090"/>
+    <path d="M140 155 Q170 140 175 175 Q170 190 145 175 Z" fill="#d4c090"/>
+  </svg>`;
+}
+
+function portrait_appa(p, sz) {
+  return `<svg viewBox="0 0 200 267" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet">
+    <rect width="200" height="267" fill="${p.bg}"/>
+    <ellipse cx="100" cy="190" rx="75" ry="60" fill="#f0ece0"/>
+    <ellipse cx="100" cy="120" rx="65" ry="60" fill="#f0ece0"/>
+    <ellipse cx="55" cy="100" rx="22" ry="30" fill="#f0ece0"/>
+    <ellipse cx="145" cy="100" rx="22" ry="30" fill="#f0ece0"/>
+    <ellipse cx="55" cy="96" rx="14" ry="18" fill="#e0d8c0" opacity=".6"/>
+    <ellipse cx="145" cy="96" rx="14" ry="18" fill="#e0d8c0" opacity=".6"/>
+    <ellipse cx="82" cy="115" rx="12" ry="11" fill="#3a2a10" opacity=".9"/>
+    <ellipse cx="118" cy="115" rx="12" ry="11" fill="#3a2a10" opacity=".9"/>
+    <ellipse cx="82" cy="115" rx="6" ry="6" fill="#0a0808"/>
+    <ellipse cx="118" cy="115" rx="6" ry="6" fill="#0a0808"/>
+    <ellipse cx="84" cy="112" rx="2.5" ry="2.5" fill="#ffffff" opacity=".5"/>
+    <ellipse cx="120" cy="112" rx="2.5" ry="2.5" fill="#ffffff" opacity=".5"/>
+    <ellipse cx="100" cy="138" rx="18" ry="14" fill="#e0d4b0"/>
+    <ellipse cx="100" cy="141" rx="10" ry="8" fill="#c8bc98" opacity=".7"/>
+    <path d="M70 128 Q60 122 56 130" stroke="#a09070" stroke-width="1.5" fill="none"/>
+    <path d="M130 128 Q140 122 144 130" stroke="#a09070" stroke-width="1.5" fill="none"/>
+    <rect x="70" y="78" width="12" height="8" rx="2" fill="#4ecdc4" opacity=".8"/>
+    <rect x="118" y="78" width="12" height="8" rx="2" fill="#4ecdc4" opacity=".8"/>
+  </svg>`;
+}
+
+const portraits = {aang:portrait_aang,katara:portrait_katara,sokka:portrait_sokka,toph:portrait_toph,zuko:portrait_zuko,iroh:portrait_iroh,azula:portrait_azula,tenzin:portrait_tenzin,suki:portrait_suki,yue:portrait_yue,pakku:portrait_pakku,bumi:portrait_bumi,jet:portrait_jet,mai:portrait_mai,ty_lee:portrait_ty_lee,ozai:portrait_ozai,roku:portrait_roku,gyatso:portrait_gyatso,momo:portrait_momo,appa:portrait_appa};
+
+function getCharPortrait(id, nation) {
+  const p = nationPalettes[nation] || nationPalettes.air;
+  const fn = portraits[id];
+  return fn ? fn(p, '100%') : defaultPortrait(nation, '100%');
+}
+
+function getCharPortraitLarge(id, nation) {
+  const svg = getCharPortrait(id, nation);
+  return `<div style="width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center">${svg.replace('width="100%" height="100%"','width="auto" height="100%" style="max-height:70vh"')}</div>`;
+}
+
+
+let currentNation = null;
+
+function openCharacter(charId, nation) {
+  currentNation = nation;
+  const c = characters[charId];
+  if (!c) return;
+  const nationNames = {water:'Tribo da Água',earth:'Reino da Terra',fire:'Nação do Fogo',air:'Nómadas do Ar'};
+
+  document.getElementById('char-nation-tag').textContent = nationNames[c.nation] || c.nation;
+  document.getElementById('char-nation-tag').style.setProperty('--accent', nations[c.nation]?.color || 'var(--ink2)');
+  document.getElementById('char-name').textContent = c.name;
+  document.getElementById('char-title').textContent = c.title;
+  document.getElementById('char-quote').textContent = c.quote;
+  document.getElementById('char-bio').textContent = c.bio;
+  document.getElementById('char-personality').textContent = c.personality;
+  document.getElementById('char-arc').textContent = c.arc;
+  document.getElementById('char-stats').innerHTML = c.stats.map(([l,v]) =>
+    `<div class="stat"><div class="stat-key">${l}</div><div class="stat-val">${v}</div></div>`
+  ).join('');
+
+  document.getElementById('char-abilities').innerHTML = c.abilities.map(a =>
+    `<li>${a}</li>`
+  ).join('');
+
+  document.getElementById('char-portrait-lg').innerHTML = getCharPortraitLarge(charId, c.nation);
+
+  document.querySelector('#char-overlay .ctab-btn.active')?.classList.remove('active');
+  document.querySelector('#char-overlay .ctab-pane.active')?.classList.remove('active');
+  document.querySelector('#char-overlay .ctab-btn').classList.add('active');
+  document.getElementById('ctab-bio').classList.add('active');
+
+  const panel = document.getElementById('char-panel');
+  panel.style.setProperty('--accent', nations[c.nation]?.color || 'var(--ink2)');
+
+  document.getElementById('char-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function backFromCharacter() {
+  document.getElementById('char-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function setCharTab(tab, btn) {
+  btn.closest('.char-tabs').querySelectorAll('.ctab-btn').forEach(b => b.classList.remove('active'));
+  btn.closest('.char-tabs').parentElement.querySelectorAll('.ctab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ctab-' + tab).classList.add('active');
+}
+</script>
+</body>
+</html>
